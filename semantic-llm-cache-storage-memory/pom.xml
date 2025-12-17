@@ -10,11 +10,15 @@
     </parent>
 
     <artifactId>semantic-llm-cache-storage-memory</artifactId>
+    <packaging>jar</packaging>
 
-    <properties>
-        <maven.compiler.source>25</maven.compiler.source>
-        <maven.compiler.target>25</maven.compiler.target>
-        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    </properties>
+    <name>Semantic LLM Cache - In-Memory Storage</name>
+    <description>In-memory vector storage implementation for semantic LLM caching</description>
 
+    <dependencies>
+        <dependency>
+            <groupId>io.github.jamalianpour</groupId>
+            <artifactId>semantic-llm-cache-core</artifactId>
+        </dependency>
+    </dependencies>
 </project>
