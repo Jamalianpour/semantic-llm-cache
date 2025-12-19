@@ -10,11 +10,64 @@
     </parent>
 
     <artifactId>semantic-llm-cache-spring-boot-starter</artifactId>
+    <packaging>jar</packaging>
 
-    <properties>
-        <maven.compiler.source>25</maven.compiler.source>
-        <maven.compiler.target>25</maven.compiler.target>
-        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    </properties>
+    <name>Semantic LLM Cache - Spring Boot Starter</name>
+    <description>Spring Boot auto-configuration for semantic LLM caching</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>io.github.jamalianpour</groupId>
+            <artifactId>semantic-llm-cache-core</artifactId>
+        </dependency>
+
+        <!-- Spring Boot -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-autoconfigure</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-configuration-processor</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-aop</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <dependency>
+            <groupId>io.github.jamalianpour</groupId>
+            <artifactId>semantic-llm-cache-storage-memory</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>io.github.jamalianpour</groupId>
+            <artifactId>semantic-llm-cache-storage-redis</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>io.github.jamalianpour</groupId>
+            <artifactId>semantic-llm-cache-storage-elasticsearch</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>io.github.jamalianpour</groupId>
+            <artifactId>semantic-llm-cache-embedding-openai</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>io.github.jamalianpour</groupId>
+            <artifactId>semantic-llm-cache-embedding-onnx</artifactId>
+            <optional>true</optional>
+        </dependency>
+    </dependencies>
 
 </project>

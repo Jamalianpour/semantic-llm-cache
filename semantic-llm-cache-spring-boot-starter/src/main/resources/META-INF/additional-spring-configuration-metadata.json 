@@ -1,0 +1,73 @@
+{
+  "properties": [
+    {
+      "name": "semantic-cache.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Enable/disable semantic caching globally.",
+      "defaultValue": true
+    },
+    {
+      "name": "semantic-cache.embedding.provider",
+      "type": "java.lang.String",
+      "description": "Embedding provider: openai, azure, ollama.",
+      "defaultValue": "openai"
+    },
+    {
+      "name": "semantic-cache.embedding.model",
+      "type": "java.lang.String",
+      "description": "Embedding model name.",
+      "defaultValue": "text-embedding-3-small"
+    },
+    {
+      "name": "semantic-cache.embedding.api-key",
+      "type": "java.lang.String",
+      "description": "API key for embedding provider."
+    },
+    {
+      "name": "semantic-cache.storage.type",
+      "type": "java.lang.String",
+      "description": "Storage backend: memory, redis, elasticsearch.",
+      "defaultValue": "memory"
+    },
+    {
+      "name": "semantic-cache.defaults.similarity-threshold",
+      "type": "java.lang.Double",
+      "description": "Default similarity threshold for cache hits.",
+      "defaultValue": 0.92
+    },
+    {
+      "name": "semantic-cache.defaults.ttl",
+      "type": "java.time.Duration",
+      "description": "Default time-to-live for cache entries.",
+      "defaultValue": "24h"
+    }
+  ],
+  "hints": [
+    {
+      "name": "semantic-cache.embedding.provider",
+      "values": [
+        { "value": "openai", "description": "OpenAI embedding API" },
+        { "value": "azure", "description": "Azure OpenAI Service" },
+        { "value": "ollama", "description": "Local Ollama server" }
+      ]
+    },
+    {
+      "name": "semantic-cache.storage.type",
+      "values": [
+        { "value": "memory", "description": "In-memory storage (development)" },
+        { "value": "redis", "description": "Redis with RediSearch" },
+        { "value": "elasticsearch", "description": "Elasticsearch" }
+      ]
+    },
+    {
+      "name": "semantic-cache.embedding.model",
+      "values": [
+        { "value": "text-embedding-3-small", "description": "OpenAI small (1536 dims)" },
+        { "value": "text-embedding-3-large", "description": "OpenAI large (3072 dims)" },
+        { "value": "text-embedding-ada-002", "description": "OpenAI Ada (1536 dims)" },
+        { "value": "nomic-embed-text", "description": "Ollama Nomic" },
+        { "value": "mxbai-embed-large", "description": "Ollama mxbai" }
+      ]
+    }
+  ]
+}
