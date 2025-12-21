@@ -6,7 +6,7 @@ import java.lang.annotation.*;
  * Annotation to enable semantic caching on a method.
  * The method's return value will be cached and returned for semantically similar queries.
  */
-@Target({ElementType.METHOD})
+@Target({ElementType.METHOD, ElementType.ANNOTATION_TYPE})
 @Retention(RetentionPolicy.RUNTIME)
 @Documented
 public @interface SemanticCache {

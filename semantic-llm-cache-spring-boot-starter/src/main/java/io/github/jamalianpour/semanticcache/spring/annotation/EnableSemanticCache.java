@@ -1,5 +1,6 @@
 package io.github.jamalianpour.semanticcache.spring.annotation;
 
+import io.github.jamalianpour.semanticcache.spring.config.SemanticCacheAutoConfiguration;
 import org.springframework.context.annotation.Import;
 
 import java.lang.annotation.*;

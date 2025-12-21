@@ -1,5 +1,7 @@
 package io.github.jamalianpour.semanticcache.core;
 
+import io.github.jamalianpour.semanticcache.core.similarity.SimilarityAlgorithm;
+
 import java.time.Duration;
 
 /**
@@ -13,7 +15,8 @@ public record CacheConfig(
         boolean enableL1Cache,
         int l1MaxSize,
         boolean promoteToL1,
-        double costPerApiCall
+        double costPerApiCall,
+        SimilarityAlgorithm similarityAlgorithm
 ) {
     public CacheConfig {
         if (similarityThreshold < 0.0 || similarityThreshold > 1.0) {
@@ -44,6 +47,7 @@ public record CacheConfig(
         private int l1MaxSize = 10_000;
         private boolean promoteToL1 = true;
         private double costPerApiCall = 0.02;
+        private SimilarityAlgorithm similarityAlgorithm = SimilarityAlgorithm.COSINE;
 
         public Builder similarityThreshold(double threshold) {
             this.similarityThreshold = threshold;
@@ -85,10 +89,16 @@ public record CacheConfig(
             return this;
         }
 
+        public Builder similarityAlgorithm(SimilarityAlgorithm algorithm) {
+            this.similarityAlgorithm = algorithm;
+            return this;
+        }
+
         public CacheConfig build() {
             return new CacheConfig(
                     similarityThreshold, ttl, maxEntries, evictionPolicy,
-                    enableL1Cache, l1MaxSize, promoteToL1, costPerApiCall
+                    enableL1Cache, l1MaxSize, promoteToL1, costPerApiCall,
+                    similarityAlgorithm
             );
         }
     }
