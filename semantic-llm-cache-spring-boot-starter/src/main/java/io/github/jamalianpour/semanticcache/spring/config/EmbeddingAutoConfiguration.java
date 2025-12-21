@@ -19,7 +19,7 @@ public class EmbeddingAutoConfiguration {
 
     @Configuration
     @ConditionalOnProperty(prefix = "semantic-cache.embedding", name = "provider", havingValue = "openai", matchIfMissing = true)
-    @ConditionalOnClass(name = "io.github.semanticcache.embedding.openai.OpenAiEmbeddingProvider")
+    @ConditionalOnClass(name = "io.github.jamalianpour.semanticcache.embedding.openai.OpenAiEmbeddingProvider")
     static class OpenAiEmbeddingAutoConfiguration {
 
         @Bean
@@ -31,9 +31,9 @@ public class EmbeddingAutoConfiguration {
 
             try {
                 Class<?> configClass = Class.forName(
-                        "io.github.semanticcache.embedding.openai.OpenAiEmbeddingConfig");
+                        "io.github.jamalianpour.semanticcache.embedding.openai.OpenAiEmbeddingConfig");
                 Class<?> providerClass = Class.forName(
-                        "io.github.semanticcache.embedding.openai.OpenAiEmbeddingProvider");
+                        "io.github.jamalianpour.semanticcache.embedding.openai.OpenAiEmbeddingProvider");
 
                 // Build config using builder
                 Object builder = configClass.getMethod("builder", String.class)
@@ -70,7 +70,7 @@ public class EmbeddingAutoConfiguration {
 
     @Configuration
     @ConditionalOnProperty(prefix = "semantic-cache.embedding", name = "provider", havingValue = "azure")
-    @ConditionalOnClass(name = "io.github.semanticcache.embedding.openai.AzureOpenAiEmbeddingProvider")
+    @ConditionalOnClass(name = "io.github.jamalianpour.semanticcache.embedding.openai.AzureOpenAiEmbeddingProvider")
     static class AzureOpenAiEmbeddingAutoConfiguration {
 
         @Bean
@@ -82,9 +82,9 @@ public class EmbeddingAutoConfiguration {
 
             try {
                 Class<?> configClass = Class.forName(
-                        "io.github.semanticcache.embedding.openai.AzureOpenAiConfig");
+                        "io.github.jamalianpour.semanticcache.embedding.openai.AzureOpenAiConfig");
                 Class<?> providerClass = Class.forName(
-                        "io.github.semanticcache.embedding.openai.AzureOpenAiEmbeddingProvider");
+                        "io.github.jamalianpour.semanticcache.embedding.openai.AzureOpenAiEmbeddingProvider");
 
                 Object builder = configClass.getMethod("builder", String.class, String.class, String.class)
                         .invoke(null,
@@ -115,7 +115,7 @@ public class EmbeddingAutoConfiguration {
 
     @Configuration
     @ConditionalOnProperty(prefix = "semantic-cache.embedding", name = "provider", havingValue = "ollama")
-    @ConditionalOnClass(name = "io.github.semanticcache.embedding.openai.OllamaEmbeddingProvider")
+    @ConditionalOnClass(name = "io.github.jamalianpour.semanticcache.embedding.openai.OllamaEmbeddingProvider")
     static class OllamaEmbeddingAutoConfiguration {
 
         @Bean
@@ -127,9 +127,9 @@ public class EmbeddingAutoConfiguration {
 
             try {
                 Class<?> configClass = Class.forName(
-                        "io.github.semanticcache.embedding.openai.OllamaEmbeddingConfig");
+                        "io.github.jamalianpour.semanticcache.embedding.openai.OllamaEmbeddingConfig");
                 Class<?> providerClass = Class.forName(
-                        "io.github.semanticcache.embedding.openai.OllamaEmbeddingProvider");
+                        "io.github.jamalianpour.semanticcache.embedding.openai.OllamaEmbeddingProvider");
 
                 Object builder = configClass.getMethod("builder").invoke(null);
 
@@ -150,6 +150,60 @@ public class EmbeddingAutoConfiguration {
 
             } catch (Exception e) {
                 throw new IllegalStateException("Failed to create Ollama embedding provider", e);
+            }
+        }
+    }
+
+    @Configuration
+    @ConditionalOnProperty(prefix = "semantic-cache.embedding", name = "provider", havingValue = "onnx")
+    @ConditionalOnClass(name = "io.github.jamalianpour.semanticcache.embedding.onnx.OnnxEmbeddingProvider")
+    static class OnnxEmbeddingAutoConfiguration {
+
+        @Bean
+        @ConditionalOnMissingBean
+        public EmbeddingProvider onnxEmbeddingProvider(SemanticCacheProperties properties) {
+            log.info("Configuring ONNX embedding provider");
+
+            SemanticCacheProperties.EmbeddingProperties embeddingProps = properties.getEmbedding();
+            SemanticCacheProperties.OnnxProperties onnxProps = embeddingProps.getOnnx();
+
+            try {
+                Class<?> modelDownloaderClass = Class.forName(
+                        "io.github.jamalianpour.semanticcache.embedding.onnx.ModelDownloader");
+                Class<?> pretrainedModelClass = Class.forName(
+                        "io.github.jamalianpour.semanticcache.embedding.onnx.PretrainedModel");
+                Class<?> factoryClass = Class.forName(
+                        "io.github.jamalianpour.semanticcache.embedding.onnx.OnnxEmbeddingFactory");
+                Class<?> configClass = Class.forName(
+                        "io.github.jamalianpour.semanticcache.embedding.onnx.OnnxEmbeddingConfig");
+
+                // Get pretrained model enum
+                Object pretrainedModel = Enum.valueOf(
+                        (Class<Enum>) pretrainedModelClass,
+                        onnxProps.getPretrainedModel()
+                );
+
+                // Get repo ID for the model
+                String repoId = (String) modelDownloaderClass
+                        .getMethod("getRepoId", pretrainedModelClass)
+                        .invoke(null, pretrainedModel);
+
+                // Create model downloader and ensure model is downloaded
+                Object downloader = modelDownloaderClass.getConstructor().newInstance();
+                java.nio.file.Path modelDir = java.nio.file.Paths.get(onnxProps.getModelDirectory())
+                        .resolve(onnxProps.getPretrainedModel().toLowerCase().replace("_", "-"));
+
+                java.nio.file.Path downloadedPath = (java.nio.file.Path) modelDownloaderClass
+                        .getMethod("ensureModel", String.class, java.nio.file.Path.class)
+                        .invoke(downloader, repoId, modelDir);
+
+                // Create provider using factory with pretrained model config
+                return (EmbeddingProvider) factoryClass
+                        .getMethod("create", java.nio.file.Path.class, pretrainedModelClass)
+                        .invoke(null, downloadedPath, pretrainedModel);
+
+            } catch (Exception e) {
+                throw new IllegalStateException("Failed to create ONNX embedding provider", e);
             }
         }
     }

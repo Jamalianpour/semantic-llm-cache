@@ -19,7 +19,7 @@ public class StorageAutoConfiguration {
 
     @Configuration
     @ConditionalOnProperty(prefix = "semantic-cache.storage", name = "type", havingValue = "memory", matchIfMissing = true)
-    @ConditionalOnClass(name = "io.github.semanticcache.storage.memory.InMemoryVectorStorage")
+    @ConditionalOnClass(name = "io.github.jamalianpour.semanticcache.storage.memory.InMemoryVectorStorage")
     static class InMemoryStorageAutoConfiguration {
 
         @Bean
@@ -29,9 +29,9 @@ public class StorageAutoConfiguration {
 
             try {
                 Class<?> configClass = Class.forName(
-                        "io.github.semanticcache.storage.memory.InMemoryStorageConfig");
+                        "io.github.jamalianpour.semanticcache.storage.memory.InMemoryStorageConfig");
                 Class<?> storageClass = Class.forName(
-                        "io.github.semanticcache.storage.memory.InMemoryVectorStorage");
+                        "io.github.jamalianpour.semanticcache.storage.memory.InMemoryVectorStorage");
 
                 Object builder = configClass.getMethod("builder").invoke(null);
 
@@ -52,7 +52,7 @@ public class StorageAutoConfiguration {
 
     @Configuration
     @ConditionalOnProperty(prefix = "semantic-cache.storage", name = "type", havingValue = "redis")
-    @ConditionalOnClass(name = "io.github.semanticcache.storage.redis.RedisVectorStorage")
+    @ConditionalOnClass(name = "io.github.jamalianpour.semanticcache.storage.redis.RedisVectorStorage")
     static class RedisStorageAutoConfiguration {
 
         @Bean
@@ -64,9 +64,9 @@ public class StorageAutoConfiguration {
 
             try {
                 Class<?> configClass = Class.forName(
-                        "io.github.semanticcache.storage.redis.RedisStorageConfig");
+                        "io.github.jamalianpour.semanticcache.storage.redis.RedisStorageConfig");
                 Class<?> storageClass = Class.forName(
-                        "io.github.semanticcache.storage.redis.RedisVectorStorage");
+                        "io.github.jamalianpour.semanticcache.storage.redis.RedisVectorStorage");
 
                 Object builder = configClass.getMethod("builder").invoke(null);
 
@@ -93,7 +93,7 @@ public class StorageAutoConfiguration {
 
     @Configuration
     @ConditionalOnProperty(prefix = "semantic-cache.storage", name = "type", havingValue = "elasticsearch")
-    @ConditionalOnClass(name = "io.github.semanticcache.storage.elasticsearch.ElasticsearchVectorStorage")
+    @ConditionalOnClass(name = "io.github.jamalianpour.semanticcache.storage.elasticsearch.ElasticsearchVectorStorage")
     static class ElasticsearchStorageAutoConfiguration {
 
         @Bean
@@ -105,9 +105,9 @@ public class StorageAutoConfiguration {
 
             try {
                 Class<?> configClass = Class.forName(
-                        "io.github.semanticcache.storage.elasticsearch.ElasticsearchStorageConfig");
+                        "io.github.jamalianpour.semanticcache.storage.elasticsearch.ElasticsearchStorageConfig");
                 Class<?> storageClass = Class.forName(
-                        "io.github.semanticcache.storage.elasticsearch.ElasticsearchVectorStorage");
+                        "io.github.jamalianpour.semanticcache.storage.elasticsearch.ElasticsearchVectorStorage");
 
                 Object builder = configClass.getMethod("builder").invoke(null);
 

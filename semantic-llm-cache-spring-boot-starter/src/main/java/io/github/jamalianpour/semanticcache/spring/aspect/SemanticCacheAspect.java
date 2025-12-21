@@ -4,6 +4,7 @@ import io.github.jamalianpour.semanticcache.core.CacheHit;
 import io.github.jamalianpour.semanticcache.core.CacheKey;
 import io.github.jamalianpour.semanticcache.core.SemanticCacheManager;
 import io.github.jamalianpour.semanticcache.spring.annotation.SemanticCache;
+import io.github.jamalianpour.semanticcache.spring.annotation.SemanticCacheable;
 import io.github.jamalianpour.semanticcache.spring.annotation.SemanticCacheEvict;
 import io.github.jamalianpour.semanticcache.spring.config.SemanticCacheProperties;
 import io.github.jamalianpour.semanticcache.spring.context.CacheContextResolver;
@@ -120,6 +121,69 @@ public class SemanticCacheAspect {
         return result;
     }
 
+    @Around("@annotation(cacheableAnnotation)")
+    public Object aroundCacheable(ProceedingJoinPoint joinPoint, SemanticCacheable cacheableAnnotation) throws Throwable {
+        // Check if caching is enabled globally
+        if (!properties.isEnabled()) {
+            return joinPoint.proceed();
+        }
+
+        MethodSignature signature = (MethodSignature) joinPoint.getSignature();
+        Method method = signature.getMethod();
+        Object[] args = joinPoint.getArgs();
+
+        // Create evaluation context for SpEL
+        StandardEvaluationContext evalContext = createEvaluationContext(method, args);
+
+        // Evaluate condition
+        if (!evaluateCondition(cacheableAnnotation.condition(), evalContext)) {
+            return joinPoint.proceed();
+        }
+
+        // Resolve cache key (query)
+        String query = resolveKey(cacheableAnnotation.key(), method, args, evalContext);
+        if (query == null || query.isEmpty()) {
+            log.warn("Could not resolve cache key for method: {}", method.getName());
+            return joinPoint.proceed();
+        }
+
+        // Resolve context
+        Map<String, String> context = resolveCacheableContext(cacheableAnnotation, args, evalContext);
+        CacheKey cacheKey = new CacheKey(query, context);
+
+        // Resolve namespace
+        String namespace = resolveNamespace(cacheableAnnotation.namespace(), method);
+
+        // Get cache instance
+        io.github.jamalianpour.semanticcache.core.SemanticCache cache = cacheManager.getCache(namespace);
+
+        // Check cache
+        Optional<CacheHit> hit = cache.get(cacheKey);
+        if (hit.isPresent()) {
+            log.debug("Cache hit for namespace={}, query={}, similarity={}",
+                    namespace, truncate(query), hit.get().similarity());
+            return hit.get().response();
+        }
+
+        // Cache miss - execute method
+        Object result = joinPoint.proceed();
+
+        // Evaluate unless condition
+        evalContext.setVariable("result", result);
+        if (evaluateUnless(cacheableAnnotation.unless(), evalContext)) {
+            return result;
+        }
+
+        // Store in cache
+        if (result != null) {
+            String response = result.toString();
+            cache.put(cacheKey, response);
+            log.debug("Cached response for namespace={}, query={}", namespace, truncate(query));
+        }
+
+        return result;
+    }
+
     @Around("@annotation(evictAnnotation)")
     public Object aroundEvict(ProceedingJoinPoint joinPoint, SemanticCacheEvict evictAnnotation) throws Throwable {
         MethodSignature signature = (MethodSignature) joinPoint.getSignature();
@@ -224,6 +288,28 @@ public class SemanticCacheAspect {
                 context.putAll(resolver.resolveContext());
             } catch (Exception e) {
                 log.warn("Failed to get context resolver bean: {}", annotation.contextResolver());
+            }
+        }
+
+        return context;
+    }
+
+    private Map<String, String> resolveCacheableContext(SemanticCacheable annotation, Object[] args, StandardEvaluationContext evalContext) {
+        Map<String, String> context = new HashMap<>();
+
+        // From annotation contextKeys
+        for (String keyExpr : annotation.contextKeys()) {
+            if (keyExpr != null && !keyExpr.isEmpty()) {
+                try {
+                    Object value = parser.parseExpression(keyExpr).getValue(evalContext);
+                    if (value != null) {
+                        // Use expression as key name, or extract parameter name
+                        String keyName = keyExpr.startsWith("#") ? keyExpr.substring(1) : keyExpr;
+                        context.put(keyName, value.toString());
+                    }
+                } catch (Exception e) {
+                    log.warn("Failed to evaluate context key: {}", keyExpr);
+                }
             }
         }
 

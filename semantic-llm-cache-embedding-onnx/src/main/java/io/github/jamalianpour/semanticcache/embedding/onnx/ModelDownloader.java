@@ -40,25 +40,57 @@ public class ModelDownloader {
     public Path downloadModel(String repoId, Path targetDir) throws IOException, InterruptedException {
         Files.createDirectories(targetDir);
 
-        // Download required files
-        String[] requiredFiles = {
-                "model.onnx",
-                "tokenizer.json",
-                "config.json"
+        // Try to download model.onnx from different locations
+        // Many HuggingFace repos store ONNX models in an 'onnx/' subfolder
+        String[] modelPaths = {
+                "onnx/model.onnx",
+                "model.onnx"
         };
 
+        boolean modelDownloaded = false;
+        for (String modelPath : modelPaths) {
+            try {
+                downloadFile(repoId, modelPath, targetDir, "model.onnx");
+                modelDownloaded = true;
+                break;
+            } catch (IOException e) {
+                log.debug("model.onnx not found at {}, trying next location", modelPath);
+            }
+        }
+
+        if (!modelDownloaded) {
+            throw new IOException("Could not find model.onnx in repository " + repoId);
+        }
+
+        // Download tokenizer - try different locations
+        String[] tokenizerPaths = {
+                "tokenizer.json",
+                "onnx/tokenizer.json"
+        };
+
+        boolean tokenizerDownloaded = false;
+        for (String tokenizerPath : tokenizerPaths) {
+            try {
+                downloadFile(repoId, tokenizerPath, targetDir, "tokenizer.json");
+                tokenizerDownloaded = true;
+                break;
+            } catch (IOException e) {
+                log.debug("tokenizer.json not found at {}, trying next location", tokenizerPath);
+            }
+        }
+
+        if (!tokenizerDownloaded) {
+            throw new IOException("Could not find tokenizer.json in repository " + repoId);
+        }
+
+        // Try to download optional files
         String[] optionalFiles = {
+                "config.json",
                 "tokenizer_config.json",
                 "special_tokens_map.json",
                 "vocab.txt"
         };
 
-        // Download required files
-        for (String fileName : requiredFiles) {
-            downloadFile(repoId, fileName, targetDir);
-        }
-
-        // Try to download optional files
         for (String fileName : optionalFiles) {
             try {
                 downloadFile(repoId, fileName, targetDir);
@@ -76,11 +108,19 @@ public class ModelDownloader {
      */
     public void downloadFile(String repoId, String fileName, Path targetDir)
             throws IOException, InterruptedException {
+        downloadFile(repoId, fileName, targetDir, fileName.contains("/") ? fileName.substring(fileName.lastIndexOf('/') + 1) : fileName);
+    }
 
-        String url = String.format(HF_BASE_URL, repoId, fileName);
-        Path targetPath = targetDir.resolve(fileName);
+    /**
+     * Download a specific file from HuggingFace with custom target filename.
+     */
+    public void downloadFile(String repoId, String remotePath, Path targetDir, String targetFileName)
+            throws IOException, InterruptedException {
 
-        log.info("Downloading {} from {}", fileName, repoId);
+        String url = String.format(HF_BASE_URL, repoId, remotePath);
+        Path targetPath = targetDir.resolve(targetFileName);
+
+        log.info("Downloading {} from {}", remotePath, repoId);
 
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(url))
@@ -92,14 +132,14 @@ public class ModelDownloader {
                 HttpResponse.BodyHandlers.ofInputStream());
 
         if (response.statusCode() != 200) {
-            throw new IOException("Failed to download " + fileName + ": HTTP " + response.statusCode());
+            throw new IOException("Failed to download " + remotePath + ": HTTP " + response.statusCode());
         }
 
         try (InputStream in = response.body()) {
             Files.copy(in, targetPath, StandardCopyOption.REPLACE_EXISTING);
         }
 
-        log.info("Downloaded {} ({} bytes)", fileName, Files.size(targetPath));
+        log.info("Downloaded {} ({} bytes)", targetFileName, Files.size(targetPath));
     }
 
     /**

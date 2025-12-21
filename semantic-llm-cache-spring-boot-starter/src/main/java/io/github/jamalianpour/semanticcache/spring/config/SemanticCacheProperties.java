@@ -81,6 +81,9 @@ public class SemanticCacheProperties {
         // Ollama-specific
         private String ollamaBaseUrl = "http://localhost:11434";
 
+        // ONNX-specific
+        private OnnxProperties onnx = new OnnxProperties();
+
         public String getProvider() { return provider; }
         public void setProvider(String provider) { this.provider = provider; }
 
@@ -116,6 +119,23 @@ public class SemanticCacheProperties {
 
         public String getOllamaBaseUrl() { return ollamaBaseUrl; }
         public void setOllamaBaseUrl(String ollamaBaseUrl) { this.ollamaBaseUrl = ollamaBaseUrl; }
+
+        public OnnxProperties getOnnx() { return onnx; }
+        public void setOnnx(OnnxProperties onnx) { this.onnx = onnx; }
+    }
+
+    /**
+     * ONNX embedding provider configuration.
+     */
+    public static class OnnxProperties {
+        private String pretrainedModel = "ALL_MINILM_L6_V2";
+        private String modelDirectory = System.getProperty("user.home") + "/.cache/semantic-cache/models";
+
+        public String getPretrainedModel() { return pretrainedModel; }
+        public void setPretrainedModel(String pretrainedModel) { this.pretrainedModel = pretrainedModel; }
+
+        public String getModelDirectory() { return modelDirectory; }
+        public void setModelDirectory(String modelDirectory) { this.modelDirectory = modelDirectory; }
     }
 
     /**
