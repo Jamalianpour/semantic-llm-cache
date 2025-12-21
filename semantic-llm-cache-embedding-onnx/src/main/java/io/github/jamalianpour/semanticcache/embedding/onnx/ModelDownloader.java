@@ -1,0 +1,145 @@
+package io.github.jamalianpour.semanticcache.embedding.onnx;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.io.*;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.time.Duration;
+
+/**
+ * Utility for downloading ONNX models from HuggingFace Hub.
+ */
+public class ModelDownloader {
+
+    private static final Logger log = LoggerFactory.getLogger(ModelDownloader.class);
+    private static final String HF_BASE_URL = "https://huggingface.co/%s/resolve/main/%s";
+
+    private final HttpClient httpClient;
+
+    public ModelDownloader() {
+        this.httpClient = HttpClient.newBuilder()
+                .connectTimeout(Duration.ofSeconds(30))
+                .followRedirects(HttpClient.Redirect.NORMAL)
+                .build();
+    }
+
+    /**
+     * Download model from HuggingFace Hub.
+     *
+     * @param repoId HuggingFace repo ID (e.g., "sentence-transformers/all-MiniLM-L6-v2")
+     * @param targetDir Directory to save model files
+     * @return Path to the model directory
+     */
+    public Path downloadModel(String repoId, Path targetDir) throws IOException, InterruptedException {
+        Files.createDirectories(targetDir);
+
+        // Download required files
+        String[] requiredFiles = {
+                "model.onnx",
+                "tokenizer.json",
+                "config.json"
+        };
+
+        String[] optionalFiles = {
+                "tokenizer_config.json",
+                "special_tokens_map.json",
+                "vocab.txt"
+        };
+
+        // Download required files
+        for (String fileName : requiredFiles) {
+            downloadFile(repoId, fileName, targetDir);
+        }
+
+        // Try to download optional files
+        for (String fileName : optionalFiles) {
+            try {
+                downloadFile(repoId, fileName, targetDir);
+            } catch (Exception e) {
+                log.debug("Optional file {} not found", fileName);
+            }
+        }
+
+        log.info("Downloaded model {} to {}", repoId, targetDir);
+        return targetDir;
+    }
+
+    /**
+     * Download a specific file from HuggingFace.
+     */
+    public void downloadFile(String repoId, String fileName, Path targetDir)
+            throws IOException, InterruptedException {
+
+        String url = String.format(HF_BASE_URL, repoId, fileName);
+        Path targetPath = targetDir.resolve(fileName);
+
+        log.info("Downloading {} from {}", fileName, repoId);
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(url))
+                .GET()
+                .timeout(Duration.ofMinutes(30))
+                .build();
+
+        HttpResponse<InputStream> response = httpClient.send(request,
+                HttpResponse.BodyHandlers.ofInputStream());
+
+        if (response.statusCode() != 200) {
+            throw new IOException("Failed to download " + fileName + ": HTTP " + response.statusCode());
+        }
+
+        try (InputStream in = response.body()) {
+            Files.copy(in, targetPath, StandardCopyOption.REPLACE_EXISTING);
+        }
+
+        log.info("Downloaded {} ({} bytes)", fileName, Files.size(targetPath));
+    }
+
+    /**
+     * Check if model exists locally.
+     */
+    public boolean modelExists(Path modelDir) {
+        return Files.exists(modelDir.resolve("model.onnx")) &&
+                Files.exists(modelDir.resolve("tokenizer.json"));
+    }
+
+    /**
+     * Download model if not exists.
+     */
+    public Path ensureModel(String repoId, Path targetDir) throws IOException, InterruptedException {
+        if (modelExists(targetDir)) {
+            log.info("Model already exists at {}", targetDir);
+            return targetDir;
+        }
+        return downloadModel(repoId, targetDir);
+    }
+
+    /**
+     * Get recommended HuggingFace repo for pretrained model.
+     */
+    public static String getRepoId(PretrainedModel model) {
+        return switch (model) {
+            case ALL_MINILM_L6_V2 -> "sentence-transformers/all-MiniLM-L6-v2";
+            case ALL_MPNET_BASE_V2 -> "sentence-transformers/all-mpnet-base-v2";
+            case PARAPHRASE_MINILM_L6_V2 -> "sentence-transformers/paraphrase-MiniLM-L6-v2";
+            case BGE_M3 -> "BAAI/bge-m3";
+            case BGE_SMALL_EN -> "BAAI/bge-small-en-v1.5";
+            case BGE_BASE_EN -> "BAAI/bge-base-en-v1.5";
+            case BGE_LARGE_EN -> "BAAI/bge-large-en-v1.5";
+            case E5_SMALL_V2 -> "intfloat/e5-small-v2";
+            case E5_BASE_V2 -> "intfloat/e5-base-v2";
+            case NOMIC_EMBED_TEXT_V1 -> "nomic-ai/nomic-embed-text-v1";
+            case NOMIC_EMBED_TEXT_V1_5 -> "nomic-ai/nomic-embed-text-v1.5";
+//            case NOMIC_EMBED_TEXT_V2_MOE -> "nomic-ai/nomic-embed-text-v2-moe";
+            case GTE_SMALL -> "thenlper/gte-small";
+            case GTE_BASE -> "thenlper/gte-base";
+        };
+    }
+}
