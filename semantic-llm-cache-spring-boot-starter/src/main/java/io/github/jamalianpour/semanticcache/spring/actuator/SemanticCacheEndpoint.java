@@ -18,10 +18,23 @@ public class SemanticCacheEndpoint {
 
     private final SemanticCacheManager cacheManager;
 
+    /**
+     * Creates a new SemanticCacheEndpoint with the specified cache manager.
+     *
+     * @param cacheManager The SemanticCacheManager instance to use for retrieving cache statistics
+     */
     public SemanticCacheEndpoint(SemanticCacheManager cacheManager) {
         this.cacheManager = cacheManager;
     }
 
+    /**
+     * Retrieves aggregated cache statistics across all namespaces.
+     * 
+     * @return A map containing aggregated statistics and per-namespace statistics.
+     *         The map includes:
+     *         - aggregated: Map of aggregated cache statistics
+     *         - namespaces: Map of namespace names to their respective statistics
+     */
     @ReadOperation
     public Map<String, Object> stats() {
         Map<String, Object> result = new HashMap<>();
@@ -39,6 +52,13 @@ public class SemanticCacheEndpoint {
         return result;
     }
 
+    /**
+     * Retrieves cache statistics for a specific namespace.
+     *
+     * @param namespace The name of the namespace to get statistics for
+     * @return A map containing the cache statistics for the specified namespace
+     * @throws IllegalArgumentException if the specified namespace does not exist
+     */
     @ReadOperation
     public Map<String, Object> namespace(@Selector String namespace) {
         CacheStats stats = cacheManager.getCache(namespace).getStats();

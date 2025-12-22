@@ -10,18 +10,31 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * Autoconfiguration for storage backends.
+ * Auto-configuration class for setting up different storage backends for semantic cache.
+ * This class provides configuration for in-memory, Redis, and Elasticsearch storage options
+ * based on the application properties.
  */
 @Configuration
 public class StorageAutoConfiguration {
 
     private static final Logger log = LoggerFactory.getLogger(StorageAutoConfiguration.class);
 
+    /**
+     * Configuration class for in-memory storage backend.
+     * This configuration is activated when 'semantic-cache.storage.type' is set to 'memory' or not specified.
+     */
     @Configuration
     @ConditionalOnProperty(prefix = "semantic-cache.storage", name = "type", havingValue = "memory", matchIfMissing = true)
     @ConditionalOnClass(name = "io.github.jamalianpour.semanticcache.storage.memory.InMemoryVectorStorage")
     static class InMemoryStorageAutoConfiguration {
 
+        /**
+         * Creates and configures an in-memory vector storage bean.
+         *
+         * @param properties The semantic cache properties containing storage configuration
+         * @return A configured VectorStorage instance using in-memory storage
+         * @throws IllegalStateException if the in-memory storage cannot be created
+         */
         @Bean
         @ConditionalOnMissingBean
         public VectorStorage inMemoryVectorStorage(SemanticCacheProperties properties) {
@@ -50,11 +63,22 @@ public class StorageAutoConfiguration {
         }
     }
 
+    /**
+     * Configuration class for Redis storage backend.
+     * This configuration is activated when 'semantic-cache.storage.type' is set to 'redis'.
+     */
     @Configuration
     @ConditionalOnProperty(prefix = "semantic-cache.storage", name = "type", havingValue = "redis")
     @ConditionalOnClass(name = "io.github.jamalianpour.semanticcache.storage.redis.RedisVectorStorage")
     static class RedisStorageAutoConfiguration {
 
+        /**
+         * Creates and configures a Redis vector storage bean.
+         *
+         * @param properties The semantic cache properties containing Redis configuration
+         * @return A configured VectorStorage instance using Redis
+         * @throws IllegalStateException if the Redis storage cannot be created
+         */
         @Bean
         @ConditionalOnMissingBean
         public VectorStorage redisVectorStorage(SemanticCacheProperties properties) {
@@ -91,11 +115,22 @@ public class StorageAutoConfiguration {
         }
     }
 
+    /**
+     * Configuration class for Elasticsearch storage backend.
+     * This configuration is activated when 'semantic-cache.storage.type' is set to 'elasticsearch'.
+     */
     @Configuration
     @ConditionalOnProperty(prefix = "semantic-cache.storage", name = "type", havingValue = "elasticsearch")
     @ConditionalOnClass(name = "io.github.jamalianpour.semanticcache.storage.elasticsearch.ElasticsearchVectorStorage")
     static class ElasticsearchStorageAutoConfiguration {
 
+        /**
+         * Creates and configures an Elasticsearch vector storage bean.
+         *
+         * @param properties The semantic cache properties containing Elasticsearch configuration
+         * @return A configured VectorStorage instance using Elasticsearch
+         * @throws IllegalStateException if the Elasticsearch storage cannot be created
+         */
         @Bean
         @ConditionalOnMissingBean
         public VectorStorage elasticsearchVectorStorage(SemanticCacheProperties properties) {

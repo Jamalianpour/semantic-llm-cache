@@ -17,11 +17,22 @@ public class EmbeddingAutoConfiguration {
 
     private static final Logger log = LoggerFactory.getLogger(EmbeddingAutoConfiguration.class);
 
+    /**
+     * Auto-configuration for OpenAI embedding provider.
+     * This configuration is activated when 'semantic-cache.embedding.provider=openai' or when no provider is specified.
+     */
     @Configuration
     @ConditionalOnProperty(prefix = "semantic-cache.embedding", name = "provider", havingValue = "openai", matchIfMissing = true)
     @ConditionalOnClass(name = "io.github.jamalianpour.semanticcache.embedding.openai.OpenAiEmbeddingProvider")
     static class OpenAiEmbeddingAutoConfiguration {
 
+        /**
+         * Creates and configures an instance of {@link EmbeddingProvider} for OpenAI.
+         *
+         * @param properties the semantic cache properties containing OpenAI configuration
+         * @return a configured {@link EmbeddingProvider} instance for OpenAI
+         * @throws IllegalStateException if the OpenAI embedding provider cannot be created
+         */
         @Bean
         @ConditionalOnMissingBean
         public EmbeddingProvider openAiEmbeddingProvider(SemanticCacheProperties properties) {
@@ -68,11 +79,22 @@ public class EmbeddingAutoConfiguration {
         }
     }
 
+    /**
+     * Auto-configuration for Azure OpenAI embedding provider.
+     * This configuration is activated when 'semantic-cache.embedding.provider=azure'.
+     */
     @Configuration
     @ConditionalOnProperty(prefix = "semantic-cache.embedding", name = "provider", havingValue = "azure")
     @ConditionalOnClass(name = "io.github.jamalianpour.semanticcache.embedding.openai.AzureOpenAiEmbeddingProvider")
     static class AzureOpenAiEmbeddingAutoConfiguration {
 
+        /**
+         * Creates and configures an instance of {@link EmbeddingProvider} for Azure OpenAI.
+         *
+         * @param properties the semantic cache properties containing Azure OpenAI configuration
+         * @return a configured {@link EmbeddingProvider} instance for Azure OpenAI
+         * @throws IllegalStateException if the Azure OpenAI embedding provider cannot be created
+         */
         @Bean
         @ConditionalOnMissingBean
         public EmbeddingProvider azureOpenAiEmbeddingProvider(SemanticCacheProperties properties) {
@@ -113,11 +135,22 @@ public class EmbeddingAutoConfiguration {
         }
     }
 
+    /**
+     * Auto-configuration for Ollama embedding provider.
+     * This configuration is activated when 'semantic-cache.embedding.provider=ollama'.
+     */
     @Configuration
     @ConditionalOnProperty(prefix = "semantic-cache.embedding", name = "provider", havingValue = "ollama")
     @ConditionalOnClass(name = "io.github.jamalianpour.semanticcache.embedding.openai.OllamaEmbeddingProvider")
     static class OllamaEmbeddingAutoConfiguration {
 
+        /**
+         * Creates and configures an instance of {@link EmbeddingProvider} for Ollama.
+         *
+         * @param properties the semantic cache properties containing Ollama configuration
+         * @return a configured {@link EmbeddingProvider} instance for Ollama
+         * @throws IllegalStateException if the Ollama embedding provider cannot be created
+         */
         @Bean
         @ConditionalOnMissingBean
         public EmbeddingProvider ollamaEmbeddingProvider(SemanticCacheProperties properties) {
@@ -154,11 +187,25 @@ public class EmbeddingAutoConfiguration {
         }
     }
 
+    /**
+     * Auto-configuration for ONNX embedding provider.
+     * This configuration is activated when 'semantic-cache.embedding.provider=onnx'.
+     */
     @Configuration
     @ConditionalOnProperty(prefix = "semantic-cache.embedding", name = "provider", havingValue = "onnx")
     @ConditionalOnClass(name = "io.github.jamalianpour.semanticcache.embedding.onnx.OnnxEmbeddingProvider")
     static class OnnxEmbeddingAutoConfiguration {
 
+        /**
+         * Creates and configures an instance of {@link EmbeddingProvider} for ONNX models.
+         * This method handles downloading the specified ONNX model if not already present
+         * and initializes the embedding provider with the downloaded model.
+         *
+         * @param properties the semantic cache properties containing ONNX configuration
+         * @return a configured {@link EmbeddingProvider} instance for ONNX
+         * @throws IllegalStateException if the ONNX embedding provider cannot be created
+         *                              or if the model cannot be downloaded
+         */
         @Bean
         @ConditionalOnMissingBean
         public EmbeddingProvider onnxEmbeddingProvider(SemanticCacheProperties properties) {

@@ -15,6 +15,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Default implementation of SemanticCache with L1 (exact match) and L2 (semantic) caching.
+ * This class provides a two-level caching mechanism where L1 is a fast in-memory cache
+ * for exact matches and L2 is a vector-based semantic cache for similar queries.
  */
 public class DefaultSemanticCache implements SemanticCache {
 
@@ -32,6 +34,14 @@ public class DefaultSemanticCache implements SemanticCache {
     // Child namespace caches
     private final Map<String, SemanticCache> namespaceCaches = new ConcurrentHashMap<>();
 
+    /**
+     * Creates a new DefaultSemanticCache instance with the specified components.
+     *
+     * @param embeddingProvider The provider used to generate vector embeddings for queries
+     * @param storage The vector storage backend for L2 cache
+     * @param config Configuration parameters for the cache
+     * @param namespace The namespace to use for this cache instance
+     */
     public DefaultSemanticCache(
             EmbeddingProvider embeddingProvider,
             VectorStorage storage,
@@ -54,11 +64,23 @@ public class DefaultSemanticCache implements SemanticCache {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     * <p>
+     * This implementation first checks the L1 (exact match) cache before falling back
+     * to L2 (semantic) cache if no exact match is found.
+     */
     @Override
     public Optional<CacheHit> get(String query) {
         return get(CacheKey.of(query));
     }
 
+    /**
+     * {@inheritDoc}
+     * <p>
+     * Performs a semantic search using the provided CacheKey which may include
+     * additional context for the query.
+     */
     @Override
     public Optional<CacheHit> get(CacheKey key) {
         String query = key.query();
@@ -117,6 +139,12 @@ public class DefaultSemanticCache implements SemanticCache {
         return Optional.empty();
     }
 
+    /**
+     * {@inheritDoc}
+     * <p>
+     * Performs batch lookup of multiple queries, returning results in the same order
+     * as the input collection.
+     */
     @Override
     public Map<String, Optional<CacheHit>> getAll(Collection<String> queries) {
         Map<String, Optional<CacheHit>> results = new LinkedHashMap<>();
@@ -126,16 +154,31 @@ public class DefaultSemanticCache implements SemanticCache {
         return results;
     }
 
+    /**
+     * {@inheritDoc}
+     * <p>
+     * Stores the query-response pair in both L1 and L2 caches with default metadata.
+     */
     @Override
     public void put(String query, String response) {
         put(CacheKey.of(query), response, Map.of());
     }
 
+    /**
+     * {@inheritDoc}
+     * <p>
+     * Stores the keyed query-response pair in both L1 and L2 caches with default metadata.
+     */
     @Override
     public void put(CacheKey key, String response) {
         put(key, response, Map.of());
     }
 
+    /**
+     * {@inheritDoc}
+     * <p>
+     * Stores the query-response pair with additional metadata in both L1 and L2 caches.
+     */
     @Override
     public void put(String query, String response, Map<String, String> metadata) {
         put(CacheKey.of(query), response, metadata);
@@ -194,11 +237,21 @@ public class DefaultSemanticCache implements SemanticCache {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     * <p>
+     * Stores multiple query-response pairs in batch with default metadata.
+     */
     @Override
     public void putAll(Map<String, String> entries) {
         entries.forEach(this::put);
     }
 
+    /**
+     * {@inheritDoc}
+     * <p>
+     * Removes the exact match for the given query from both L1 and L2 caches.
+     */
     @Override
     public void evict(String query) {
         String id = generateId(query, "");
@@ -209,6 +262,12 @@ public class DefaultSemanticCache implements SemanticCache {
         stats.recordEviction();
     }
 
+    /**
+     * {@inheritDoc}
+     * <p>
+     * Removes all entries that are semantically similar to the given query above
+     * the specified similarity threshold.
+     */
     @Override
     public void evictSimilar(String query, double threshold) {
         try {
@@ -231,6 +290,11 @@ public class DefaultSemanticCache implements SemanticCache {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     * <p>
+     * Clears all entries in the current namespace from both L1 and L2 caches.
+     */
     @Override
     public void clear() {
         storage.deleteNamespace(namespace);
@@ -240,6 +304,11 @@ public class DefaultSemanticCache implements SemanticCache {
         log.info("Cleared cache namespace: {}", namespace);
     }
 
+    /**
+     * {@inheritDoc}
+     * <p>
+     * Triggers eviction of expired entries if the underlying storage supports it.
+     */
     @Override
     public void evictExpired() {
         // This depends on storage implementation
@@ -247,16 +316,32 @@ public class DefaultSemanticCache implements SemanticCache {
         log.debug("Evict expired called for namespace: {}", namespace);
     }
 
+    /**
+     * {@inheritDoc}
+     * <p>
+     * Returns the total number of entries in the current namespace.
+     */
     @Override
     public long size() {
         return storage.count(namespace);
     }
 
+    /**
+     * {@inheritDoc}
+     * <p>
+     * Returns current cache statistics including hit/miss rates and cost savings.
+     */
     @Override
     public CacheStats getStats() {
         return stats.snapshot(size());
     }
 
+    /**
+     * {@inheritDoc}
+     * <p>
+     * Pre-populates the cache with the provided entries, generating embeddings
+     * for any entries that don't already have them.
+     */
     @Override
     public void warmup(Collection<CacheEntry> entries) {
         log.info("Warming up cache with {} entries", entries.size());
@@ -281,6 +366,12 @@ public class DefaultSemanticCache implements SemanticCache {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     * <p>
+     * Returns a namespaced view of this cache, creating it if it doesn't exist.
+     * The child namespace will be a sub-namespace of the current one.
+     */
     @Override
     public SemanticCache namespace(String childNamespace) {
         String fullNamespace = namespace.equals("default")
@@ -291,6 +382,11 @@ public class DefaultSemanticCache implements SemanticCache {
                 ns -> new DefaultSemanticCache(embeddingProvider, storage, config, ns));
     }
 
+    /**
+     * {@inheritDoc}
+     * <p>
+     * Returns the current namespace of this cache instance.
+     */
     @Override
     public String getNamespace() {
         return namespace;

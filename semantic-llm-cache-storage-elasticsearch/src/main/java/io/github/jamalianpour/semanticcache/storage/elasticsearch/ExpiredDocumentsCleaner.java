@@ -16,7 +16,23 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Scheduled cleaner for expired documents.
+ * A background service that periodically removes expired documents from an Elasticsearch index.
+ * This cleaner runs on a scheduled basis to maintain storage efficiency by automatically
+ * removing documents that have exceeded their expiration time.
+ *
+ * <p>Example usage:
+ * <pre>
+ * // Create and start the cleaner
+ * ExpiredDocumentsCleaner cleaner = new ExpiredDocumentsCleaner(
+ *     "http://localhost:9200",  // Elasticsearch URI
+ *     "cache-index"             // Index name
+ * );
+ * cleaner.start(5);  // Run every 5 minutes
+ *
+ * // Later, when shutting down
+ * cleaner.close();
+ * </pre>
+ * </p>
  */
 public class ExpiredDocumentsCleaner implements AutoCloseable {
 
@@ -27,6 +43,14 @@ public class ExpiredDocumentsCleaner implements AutoCloseable {
     private final String indexName;
     private final ScheduledExecutorService scheduler;
 
+    /**
+     * Creates a new instance of ExpiredDocumentsCleaner.
+     *
+     * @param uri the Elasticsearch server URI (e.g., "http://localhost:9200")
+     * @param indexName the name of the index to clean
+     * @throws NullPointerException if uri or indexName is null
+     * @throws IllegalArgumentException if uri is not a valid URL
+     */
     public ExpiredDocumentsCleaner(String uri, String indexName) {
         this.indexName = indexName;
         this.restClient = RestClient.builder(HttpHost.create(uri)).build();
@@ -41,7 +65,12 @@ public class ExpiredDocumentsCleaner implements AutoCloseable {
     }
 
     /**
-     * Start scheduled cleanup.
+     * Starts the scheduled cleanup process with the specified interval.
+     * The first cleanup will run after the specified interval, and then
+     * repeatedly after each interval.
+     *
+     * @param intervalMinutes the interval between cleanup runs in minutes (must be positive)
+     * @throws IllegalArgumentException if intervalMinutes is not positive
      */
     public void start(long intervalMinutes) {
         scheduler.scheduleAtFixedRate(
@@ -54,7 +83,10 @@ public class ExpiredDocumentsCleaner implements AutoCloseable {
     }
 
     /**
-     * Clean expired documents manually.
+     * Performs an immediate cleanup of expired documents.
+     * This method deletes all documents where the 'expires_at' field is in the past.
+     *
+     * @return the number of deleted documents, or 0 if an error occurred
      */
     public long cleanExpired() {
         try {
@@ -80,6 +112,11 @@ public class ExpiredDocumentsCleaner implements AutoCloseable {
         }
     }
 
+    /**
+     * Stops the scheduled cleanup and releases all resources.
+     * This method will wait up to 5 seconds for the current cleanup to complete.
+     * Any pending tasks will be discarded.
+     */
     @Override
     public void close() {
         scheduler.shutdown();

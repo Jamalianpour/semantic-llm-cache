@@ -43,6 +43,13 @@ public class SemanticCacheAspect {
     private final ExpressionParser parser = new SpelExpressionParser();
     private final ParameterNameDiscoverer parameterNameDiscoverer = new DefaultParameterNameDiscoverer();
 
+    /**
+     * Constructs a new SemanticCacheAspect with the required dependencies.
+     *
+     * @param cacheManager The cache manager to handle cache operations
+     * @param properties Configuration properties for the semantic cache
+     * @param beanFactory The Spring bean factory for resolving beans
+     */
     public SemanticCacheAspect(
             SemanticCacheManager cacheManager,
             SemanticCacheProperties properties,
@@ -52,6 +59,15 @@ public class SemanticCacheAspect {
         this.beanFactory = beanFactory;
     }
 
+    /**
+     * Aspect that handles caching for methods annotated with @SemanticCache.
+     * This method implements the around advice that caches method results based on the query and context.
+     *
+     * @param joinPoint The join point for the method being intercepted
+     * @param cacheAnnotation The @SemanticCache annotation on the method
+     * @return The cached result if available, otherwise the result of the method execution
+     * @throws Throwable if the intercepted method throws an exception
+     */
     @Around("@annotation(cacheAnnotation)")
     public Object aroundCache(ProceedingJoinPoint joinPoint, SemanticCache cacheAnnotation) throws Throwable {
         // Check if caching is enabled globally and on annotation
@@ -121,6 +137,15 @@ public class SemanticCacheAspect {
         return result;
     }
 
+    /**
+     * Aspect that handles caching for methods annotated with @SemanticCacheable.
+     * This method implements the around advice that caches method results with simpler configuration.
+     *
+     * @param joinPoint The join point for the method being intercepted
+     * @param cacheableAnnotation The @SemanticCacheable annotation on the method
+     * @return The cached result if available, otherwise the result of the method execution
+     * @throws Throwable if the intercepted method throws an exception
+     */
     @Around("@annotation(cacheableAnnotation)")
     public Object aroundCacheable(ProceedingJoinPoint joinPoint, SemanticCacheable cacheableAnnotation) throws Throwable {
         // Check if caching is enabled globally
@@ -184,6 +209,15 @@ public class SemanticCacheAspect {
         return result;
     }
 
+    /**
+     * Aspect that handles cache eviction for methods annotated with @SemanticCacheEvict.
+     * This method implements the around advice that evicts cache entries based on the configuration.
+     *
+     * @param joinPoint The join point for the method being intercepted
+     * @param evictAnnotation The @SemanticCacheEvict annotation on the method
+     * @return The result of the method execution
+     * @throws Throwable if the intercepted method throws an exception
+     */
     @Around("@annotation(evictAnnotation)")
     public Object aroundEvict(ProceedingJoinPoint joinPoint, SemanticCacheEvict evictAnnotation) throws Throwable {
         MethodSignature signature = (MethodSignature) joinPoint.getSignature();
@@ -215,6 +249,13 @@ public class SemanticCacheAspect {
         return result;
     }
 
+    /**
+     * Performs the actual cache eviction based on the annotation configuration.
+     *
+     * @param cache The cache instance to perform eviction on
+     * @param annotation The @SemanticCacheEvict annotation with eviction configuration
+     * @param evalContext The evaluation context for SpEL expressions
+     */
     private void performEviction(
             io.github.jamalianpour.semanticcache.core.SemanticCache cache,
             SemanticCacheEvict annotation,
@@ -238,6 +279,13 @@ public class SemanticCacheAspect {
         }
     }
 
+    /**
+     * Creates an evaluation context for SpEL expressions.
+     *
+     * @param method The method being intercepted
+     * @param args The method arguments
+     * @return A configured StandardEvaluationContext
+     */
     private StandardEvaluationContext createEvaluationContext(Method method, Object[] args) {
         MethodBasedEvaluationContext context = new MethodBasedEvaluationContext(
                 null, method, args, parameterNameDiscoverer);
@@ -245,6 +293,15 @@ public class SemanticCacheAspect {
         return context;
     }
 
+    /**
+     * Resolves the cache key from the method parameters or annotation.
+     *
+     * @param keyExpression The SpEL expression for the key
+     * @param method The intercepted method
+     * @param args The method arguments
+     * @param evalContext The evaluation context
+     * @return The resolved cache key, or null if it cannot be resolved
+     */
     private String resolveKey(String keyExpression, Method method, Object[] args, StandardEvaluationContext evalContext) {
         // If key expression is provided, evaluate it
         if (keyExpression != null && !keyExpression.isEmpty()) {
@@ -261,6 +318,14 @@ public class SemanticCacheAspect {
         return null;
     }
 
+    /**
+     * Resolves the context map for the cache key from the annotation and method parameters.
+     *
+     * @param annotation The @SemanticCache annotation
+     * @param args The method arguments
+     * @param evalContext The evaluation context
+     * @return A map of context key-value pairs
+     */
     private Map<String, String> resolveContext(SemanticCache annotation, Object[] args, StandardEvaluationContext evalContext) {
         Map<String, String> context = new HashMap<>();
 
@@ -294,6 +359,14 @@ public class SemanticCacheAspect {
         return context;
     }
 
+    /**
+     * Resolves the context map for the @SemanticCacheable annotation.
+     *
+     * @param annotation The @SemanticCacheable annotation
+     * @param args The method arguments
+     * @param evalContext The evaluation context
+     * @return A map of context key-value pairs
+     */
     private Map<String, String> resolveCacheableContext(SemanticCacheable annotation, Object[] args, StandardEvaluationContext evalContext) {
         Map<String, String> context = new HashMap<>();
 
@@ -316,6 +389,13 @@ public class SemanticCacheAspect {
         return context;
     }
 
+    /**
+     * Resolves the cache namespace from the annotation or generates a default one.
+     *
+     * @param namespace The namespace from the annotation (can be empty)
+     * @param method The intercepted method
+     * @return The resolved namespace
+     */
     private String resolveNamespace(String namespace, Method method) {
         if (namespace != null && !namespace.isEmpty()) {
             return namespace;
@@ -323,6 +403,13 @@ public class SemanticCacheAspect {
         return method.getDeclaringClass().getSimpleName() + ":" + method.getName();
     }
 
+    /**
+     * Evaluates the condition expression if present.
+     *
+     * @param condition The condition expression to evaluate
+     * @param context The evaluation context
+     * @return true if the condition evaluates to true or is empty, false otherwise
+     */
     private boolean evaluateCondition(String condition, StandardEvaluationContext context) {
         if (condition == null || condition.isEmpty()) {
             return true;
@@ -331,6 +418,13 @@ public class SemanticCacheAspect {
         return result != null && result;
     }
 
+    /**
+     * Evaluates the unless expression if present.
+     *
+     * @param unless The unless expression to evaluate
+     * @param context The evaluation context
+     * @return true if the unless condition evaluates to true, false otherwise
+     */
     private boolean evaluateUnless(String unless, StandardEvaluationContext context) {
         if (unless == null || unless.isEmpty()) {
             return false;
@@ -339,6 +433,12 @@ public class SemanticCacheAspect {
         return result != null && result;
     }
 
+    /**
+     * Truncates a string for logging purposes.
+     *
+     * @param text The text to truncate
+     * @return The truncated text with "..." if it was longer than 50 characters
+     */
     private String truncate(String text) {
         return text.length() > 50 ? text.substring(0, 50) + "..." : text;
     }

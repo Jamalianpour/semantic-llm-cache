@@ -11,8 +11,21 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Connection pool for Redis operations.
- * Note: Requires commons-pool2 dependency.
+ * A connection pool implementation for managing Redis connections efficiently.
+ * This class provides thread-safe connection pooling for Redis operations using Lettuce client
+ * and Apache Commons Pool2 for connection pooling.
+ *
+ * <p>Example usage:
+ * <pre>{@code
+ * RedisStorageConfig config = new RedisStorageConfig("redis://localhost:6379", 10, Duration.ofSeconds(5));
+ * try (RedisConnectionPool pool = new RedisConnectionPool(config)) {
+ *     String value = pool.execute(conn -> conn.sync().get("key"));
+ * }
+ * }</pre>
+ *
+ * @see RedisStorageConfig
+ * @see io.lettuce.core.RedisClient
+ * @see org.apache.commons.pool2.impl.GenericObjectPool
  */
 public class RedisConnectionPool implements AutoCloseable {
 
@@ -21,6 +34,14 @@ public class RedisConnectionPool implements AutoCloseable {
     private final RedisClient client;
     private final GenericObjectPool<StatefulRedisConnection<String, String>> pool;
 
+    /**
+     * Creates a new Redis connection pool with the specified configuration.
+     *
+     * @param config the Redis storage configuration containing connection URI, max connections,
+     *               and connection timeout
+     * @throws IllegalArgumentException if the configuration is invalid
+     * @throws IllegalStateException if the connection pool cannot be initialized
+     */
     public RedisConnectionPool(RedisStorageConfig config) {
         this.client = RedisClient.create(RedisURI.create(config.uri()));
 
@@ -42,21 +63,37 @@ public class RedisConnectionPool implements AutoCloseable {
     }
 
     /**
-     * Borrow a connection from the pool.
+     * Borrows a connection from the pool. The caller is responsible for returning the connection
+     * to the pool using {@link #returnConnection(StatefulRedisConnection)} when done.
+     *
+     * @return a Redis connection from the pool
+     * @throws Exception if no connection is available or an error occurs while borrowing
+     * @see #returnConnection(StatefulRedisConnection)
      */
     public StatefulRedisConnection<String, String> borrowConnection() throws Exception {
         return pool.borrowObject();
     }
 
     /**
-     * Return a connection to the pool.
+     * Returns a borrowed connection back to the pool. This method should be called in a finally
+     * block after the connection is no longer needed.
+     *
+     * @param connection the connection to return to the pool
+     * @throws IllegalArgumentException if the connection is null or not from this pool
+     * @throws IllegalStateException if the connection has been invalidated or the pool is closed
      */
     public void returnConnection(StatefulRedisConnection<String, String> connection) {
         pool.returnObject(connection);
     }
 
     /**
-     * Execute an operation with a pooled connection.
+     * Executes a callback function with a borrowed connection, automatically handling
+     * the connection lifecycle (borrow and return).
+     *
+     * @param <T> the type of the result
+     * @param callback the callback to execute with the borrowed connection
+     * @return the result of the callback execution
+     * @throws Exception if an error occurs during execution or connection handling
      */
     public <T> T execute(ConnectionCallback<T> callback) throws Exception {
         StatefulRedisConnection<String, String> connection = borrowConnection();
@@ -68,7 +105,9 @@ public class RedisConnectionPool implements AutoCloseable {
     }
 
     /**
-     * Get pool statistics.
+     * Retrieves statistics about the connection pool.
+     *
+     * @return a {@link PoolStats} object containing pool statistics
      */
     public PoolStats getStats() {
         return new PoolStats(
@@ -87,11 +126,25 @@ public class RedisConnectionPool implements AutoCloseable {
         log.info("Redis connection pool closed");
     }
 
+    /**
+     * A callback interface for executing operations with a Redis connection.
+     *
+     * @param <T> the type of the result
+     */
     @FunctionalInterface
     public interface ConnectionCallback<T> {
         T execute(StatefulRedisConnection<String, String> connection) throws Exception;
     }
 
+    /**
+     * A record containing statistics about the connection pool.
+     *
+     * @param activeConnections the number of connections currently in use
+     * @param idleConnections the number of idle connections in the pool
+     * @param maxConnections the maximum number of connections allowed in the pool
+     * @param borrowedCount the total number of connections borrowed from the pool
+     * @param returnedCount the total number of connections returned to the pool
+     */
     public record PoolStats(
             int activeConnections,
             int idleConnections,

@@ -28,6 +28,14 @@ public class SemanticCacheAutoConfiguration {
 
     private static final Logger log = LoggerFactory.getLogger(SemanticCacheAutoConfiguration.class);
 
+    /**
+     * Creates and configures the SemanticCacheManager bean if not already present.
+     *
+     * @param embeddingProvider The embedding provider to be used for semantic similarity
+     * @param vectorStorage The vector storage implementation for cache persistence
+     * @param properties Configuration properties for semantic cache
+     * @return A fully configured SemanticCacheManager instance
+     */
     @Bean
     @ConditionalOnMissingBean
     public SemanticCacheManager semanticCacheManager(
@@ -50,6 +58,15 @@ public class SemanticCacheAutoConfiguration {
         );
     }
 
+    /**
+     * Creates and configures the SemanticCacheAspect bean if not already present.
+     * This aspect handles the caching behavior for methods annotated with @SemanticCacheable.
+     *
+     * @param cacheManager The SemanticCacheManager instance to use for cache operations
+     * @param properties Configuration properties for semantic cache
+     * @param beanFactory The Spring BeanFactory for resolving SpEL expressions
+     * @return A configured SemanticCacheAspect instance
+     */
     @Bean
     @ConditionalOnMissingBean
     public SemanticCacheAspect semanticCacheAspect(
@@ -61,6 +78,12 @@ public class SemanticCacheAutoConfiguration {
         return new SemanticCacheAspect(cacheManager, properties, beanFactory);
     }
 
+    /**
+     * Builds the default cache configuration from application properties.
+     *
+     * @param properties The semantic cache properties containing configuration values
+     * @return A CacheConfig instance with default settings
+     */
     private CacheConfig buildDefaultConfig(SemanticCacheProperties properties) {
         SemanticCacheProperties.CacheDefaults defaults = properties.getDefaults();
 
@@ -76,6 +99,14 @@ public class SemanticCacheAutoConfiguration {
                 .build();
     }
 
+    /**
+     * Builds a map of namespace-specific cache configurations.
+     * Each namespace can override the default configuration values as needed.
+     *
+     * @param properties The semantic cache properties containing namespace configurations
+     * @param defaultConfig The default configuration to use as a base
+     * @return A map of namespace names to their respective CacheConfig instances
+     */
     private Map<String, CacheConfig> buildNamespaceConfigs(
             SemanticCacheProperties properties,
             CacheConfig defaultConfig) {
@@ -106,6 +137,13 @@ public class SemanticCacheAutoConfiguration {
         return configs;
     }
 
+    /**
+     * Parses the eviction policy string into an EvictionPolicy enum value.
+     * Defaults to LRU if the provided policy is not recognized.
+     *
+     * @param policy The policy string to parse (case-insensitive)
+     * @return The corresponding EvictionPolicy enum value
+     */
     private EvictionPolicy parseEvictionPolicy(String policy) {
         return switch (policy.toLowerCase()) {
             case "lfu" -> EvictionPolicy.LFU;

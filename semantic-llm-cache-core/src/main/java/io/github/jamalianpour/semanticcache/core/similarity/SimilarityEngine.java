@@ -12,7 +12,7 @@ public interface SimilarityEngine {
     double similarity(float[] vector1, float[] vector2);
 
     /**
-     * Get the name of this similarity method.
+     * @return the name of this similarity method.
      */
     String getName();
 }
