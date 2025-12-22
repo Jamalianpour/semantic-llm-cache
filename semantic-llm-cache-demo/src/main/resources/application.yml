@@ -1,0 +1,52 @@
+spring:
+  application:
+    name: semantic-cache-demo
+
+server:
+  port: 8080
+
+# Semantic Cache Configuration
+semantic-cache:
+  enabled: true
+
+  # Use ONNX for local embeddings (no API key needed for demo)
+  embedding:
+    provider: onnx
+    onnx:
+      # Available models: ALL_MINILM_L6_V2, ALL_MPNET_BASE_V2, BGE_SMALL_EN, E5_SMALL_V2, etc.
+      pretrained-model: ALL_MINILM_L6_V2
+      # Models will be auto-downloaded to this directory
+      model-directory: ${user.home}/.cache/semantic-cache/models
+    # For OpenAI, uncomment below and set your API key:
+    # provider: openai
+    # api-key: ${OPENAI_API_KEY}
+    # model: text-embedding-3-small
+
+  # In-memory storage for demo (no external dependencies)
+  storage:
+    type: memory
+    max-entries: 10000
+
+  # Default cache settings
+  defaults:
+    similarity-threshold: 0.85
+    ttl: PT24H  # 24 hours
+
+  # Cost tracking (useful for monitoring API savings)
+  cost-tracking:
+    enabled: true
+    cost-per-api-call: 0.02
+
+# Actuator endpoints for monitoring
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,semanticcache
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    io.github.jamalianpour.semanticcache: DEBUG

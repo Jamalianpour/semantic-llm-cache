@@ -20,6 +20,7 @@
 		<module>semantic-llm-cache-embedding-openai</module>
 		<module>semantic-llm-cache-embedding-onnx</module>
 		<module>semantic-llm-cache-spring-boot-starter</module>
+		<module>semantic-llm-cache-demo</module>
 	</modules>
 
 	<licenses>
