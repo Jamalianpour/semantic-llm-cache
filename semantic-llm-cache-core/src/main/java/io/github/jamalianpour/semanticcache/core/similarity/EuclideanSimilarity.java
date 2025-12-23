@@ -12,6 +12,7 @@ package io.github.jamalianpour.semanticcache.core.similarity;
  */
 public class EuclideanSimilarity implements SimilarityEngine {
 
+    /** Singleton instance of the EuclideanSimilarity engine. */
     public static final EuclideanSimilarity INSTANCE = new EuclideanSimilarity();
 
     @Override

@@ -28,6 +28,11 @@ public class OllamaEmbeddingProvider implements EmbeddingProvider {
     private final ObjectMapper objectMapper;
     private int cachedDimensions = -1;
 
+    /**
+     * Creates a new OllamaEmbeddingProvider with the specified configuration.
+     *
+     * @param config The Ollama embedding configuration
+     */
     public OllamaEmbeddingProvider(OllamaEmbeddingConfig config) {
         this.config = config;
         this.httpClient = HttpClient.newBuilder()

@@ -15,7 +15,11 @@ public class OnnxModelInfo {
     private static final Logger log = LoggerFactory.getLogger(OnnxModelInfo.class);
 
     /**
-     * Get model input/output information.
+     * Inspects an ONNX model and returns its input/output information.
+     *
+     * @param modelPath Path to the ONNX model file
+     * @return ModelInfo containing input and output tensor information
+     * @throws OrtException if the model cannot be loaded or inspected
      */
     public static ModelInfo inspect(Path modelPath) throws OrtException {
         OrtEnvironment env = OrtEnvironment.getEnvironment();
@@ -51,7 +55,9 @@ public class OnnxModelInfo {
     }
 
     /**
-     * Print model info to log.
+     * Logs model information including inputs and outputs at INFO level.
+     *
+     * @param modelPath Path to the ONNX model file
      */
     public static void logModelInfo(Path modelPath) {
         try {
@@ -70,6 +76,13 @@ public class OnnxModelInfo {
         }
     }
 
+    /**
+     * Information about an ONNX model.
+     *
+     * @param name The model file name
+     * @param inputs List of input tensor information
+     * @param outputs List of output tensor information
+     */
     public record ModelInfo(
             String name,
             List<TensorInfo> inputs,
@@ -77,6 +90,13 @@ public class OnnxModelInfo {
     ) {
     }
 
+    /**
+     * Information about a tensor in an ONNX model.
+     *
+     * @param name The tensor name
+     * @param type The tensor data type
+     * @param shape The tensor shape dimensions
+     */
     public record TensorInfo(
             String name,
             String type,

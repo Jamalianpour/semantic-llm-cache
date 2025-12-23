@@ -13,7 +13,10 @@ public final class TextPreprocessor {
     private TextPreprocessor() {}
 
     /**
-     * Basic text normalization.
+     * Normalizes text by trimming and collapsing whitespace.
+     *
+     * @param text The text to normalize
+     * @return The normalized text, or empty string if null
      */
     public static String normalize(String text) {
         if (text == null) return "";
@@ -25,7 +28,10 @@ public final class TextPreprocessor {
     }
 
     /**
-     * Clean text by removing special characters.
+     * Cleans text by removing special characters and normalizing whitespace.
+     *
+     * @param text The text to clean
+     * @return The cleaned text, or empty string if null
      */
     public static String clean(String text) {
         if (text == null) return "";
@@ -38,8 +44,12 @@ public final class TextPreprocessor {
     }
 
     /**
-     * Truncate text to approximate token count.
-     * Rough estimation: 1 token ≈ 4 characters.
+     * Truncates text to an approximate token count.
+     * Uses rough estimation of 1 token per 4 characters.
+     *
+     * @param text The text to truncate
+     * @param maxTokens The maximum number of tokens
+     * @return The truncated text, or empty string if null
      */
     public static String truncateToTokens(String text, int maxTokens) {
         if (text == null) return "";
@@ -59,7 +69,12 @@ public final class TextPreprocessor {
     }
 
     /**
-     * Prepare query text for embedding (e.g., for E5 models).
+     * Prepares query text for embedding by normalizing and adding optional prefix.
+     * Useful for models like E5 that require query prefixes.
+     *
+     * @param text The query text
+     * @param prefix Optional prefix to add (e.g., "query: ")
+     * @return The prepared query text
      */
     public static String prepareQuery(String text, String prefix) {
         text = normalize(text);
@@ -70,7 +85,12 @@ public final class TextPreprocessor {
     }
 
     /**
-     * Prepare passage text for embedding (e.g., for E5 models).
+     * Prepares passage text for embedding by normalizing and adding optional prefix.
+     * Useful for models like E5 that require passage prefixes.
+     *
+     * @param text The passage text
+     * @param prefix Optional prefix to add (e.g., "passage: ")
+     * @return The prepared passage text
      */
     public static String preparePassage(String text, String prefix) {
         text = normalize(text);

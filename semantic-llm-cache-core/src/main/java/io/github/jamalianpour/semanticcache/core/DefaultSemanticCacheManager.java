@@ -24,6 +24,13 @@ public class DefaultSemanticCacheManager implements SemanticCacheManager {
     private final Map<String, CacheConfig> namespaceConfigs;
     private final Map<String, SemanticCache> caches = new ConcurrentHashMap<>();
 
+    /**
+     * Creates a new DefaultSemanticCacheManager with the specified components.
+     *
+     * @param embeddingProvider The provider for generating text embeddings
+     * @param storage The vector storage backend
+     * @param defaultConfig The default cache configuration
+     */
     public DefaultSemanticCacheManager(
             EmbeddingProvider embeddingProvider,
             VectorStorage storage,
@@ -31,6 +38,14 @@ public class DefaultSemanticCacheManager implements SemanticCacheManager {
         this(embeddingProvider, storage, defaultConfig, Map.of());
     }
 
+    /**
+     * Creates a new DefaultSemanticCacheManager with namespace-specific configurations.
+     *
+     * @param embeddingProvider The provider for generating text embeddings
+     * @param storage The vector storage backend
+     * @param defaultConfig The default cache configuration
+     * @param namespaceConfigs Map of namespace-specific configurations
+     */
     public DefaultSemanticCacheManager(
             EmbeddingProvider embeddingProvider,
             VectorStorage storage,
@@ -107,21 +122,28 @@ public class DefaultSemanticCacheManager implements SemanticCacheManager {
     }
 
     /**
-     * Register namespace-specific configuration.
+     * Registers a namespace-specific configuration.
+     *
+     * @param namespace The namespace to configure
+     * @param config The configuration to use for this namespace
      */
     public void registerNamespaceConfig(String namespace, CacheConfig config) {
         namespaceConfigs.put(namespace, config);
     }
 
     /**
-     * Get the embedding provider.
+     * Returns the embedding provider used by this manager.
+     *
+     * @return The embedding provider instance
      */
     public EmbeddingProvider getEmbeddingProvider() {
         return embeddingProvider;
     }
 
     /**
-     * Get the vector storage.
+     * Returns the vector storage used by this manager.
+     *
+     * @return The vector storage instance
      */
     public VectorStorage getStorage() {
         return storage;

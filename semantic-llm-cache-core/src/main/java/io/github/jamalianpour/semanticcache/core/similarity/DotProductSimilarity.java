@@ -17,14 +17,23 @@ package io.github.jamalianpour.semanticcache.core.similarity;
  */
 public class DotProductSimilarity implements SimilarityEngine {
 
+    /** Singleton instance of the DotProductSimilarity engine with normalized output. */
     public static final DotProductSimilarity INSTANCE = new DotProductSimilarity();
 
     private final boolean normalizeOutput;
 
+    /**
+     * Creates a DotProductSimilarity with normalized output enabled.
+     */
     public DotProductSimilarity() {
         this(true);
     }
 
+    /**
+     * Creates a DotProductSimilarity with configurable output normalization.
+     *
+     * @param normalizeOutput true to normalize output to [0, 1] range using sigmoid
+     */
     public DotProductSimilarity(boolean normalizeOutput) {
         this.normalizeOutput = normalizeOutput;
     }

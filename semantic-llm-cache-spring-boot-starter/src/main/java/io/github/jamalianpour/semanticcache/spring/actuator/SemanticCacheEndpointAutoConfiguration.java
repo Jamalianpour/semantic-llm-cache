@@ -14,6 +14,12 @@ import org.springframework.context.annotation.Bean;
 @ConditionalOnClass(name = "org.springframework.boot.actuate.endpoint.annotation.Endpoint")
 public class SemanticCacheEndpointAutoConfiguration {
 
+    /**
+     * Creates a SemanticCacheEndpoint bean for exposing cache metrics via actuator.
+     *
+     * @param cacheManager The cache manager to expose metrics from
+     * @return A new SemanticCacheEndpoint instance
+     */
     @Bean
     @ConditionalOnMissingBean
     @ConditionalOnAvailableEndpoint(endpoint = SemanticCacheEndpoint.class)

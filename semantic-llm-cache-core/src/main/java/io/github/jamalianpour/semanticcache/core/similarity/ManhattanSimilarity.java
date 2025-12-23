@@ -20,6 +20,7 @@ package io.github.jamalianpour.semanticcache.core.similarity;
  */
 public class ManhattanSimilarity implements SimilarityEngine {
 
+    /** Singleton instance of the ManhattanSimilarity engine. */
     public static final ManhattanSimilarity INSTANCE = new ManhattanSimilarity();
 
     @Override

@@ -10,8 +10,9 @@ import java.util.Map;
 public interface CacheContextResolver {
 
     /**
-     * Resolve context map for cache key.
-     * @return map of context key-value pairs
+     * Resolves context information for cache key generation.
+     *
+     * @return A map of context key-value pairs to be included in the cache key
      */
     Map<String, String> resolveContext();
 }

@@ -26,6 +26,11 @@ public class OpenAiEmbeddingProvider implements EmbeddingProvider {
     private final HttpClient httpClient;
     private final ObjectMapper objectMapper;
 
+    /**
+     * Creates a new OpenAiEmbeddingProvider with the specified configuration.
+     *
+     * @param config The OpenAI embedding configuration
+     */
     public OpenAiEmbeddingProvider(OpenAiEmbeddingConfig config) {
         this.config = config;
         this.httpClient = HttpClient.newBuilder()

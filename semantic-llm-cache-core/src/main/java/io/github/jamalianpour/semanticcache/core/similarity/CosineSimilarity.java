@@ -2,9 +2,14 @@ package io.github.jamalianpour.semanticcache.core.similarity;
 
 /**
  * Cosine similarity implementation.
+ * <p>
+ * Measures the cosine of the angle between two vectors, providing a value between -1 and 1.
+ * For normalized vectors, this is the most commonly used similarity metric for text embeddings.
+ * </p>
  */
 public class CosineSimilarity implements SimilarityEngine {
 
+    /** Singleton instance of the CosineSimilarity engine. */
     public static final CosineSimilarity INSTANCE = new CosineSimilarity();
 
     @Override

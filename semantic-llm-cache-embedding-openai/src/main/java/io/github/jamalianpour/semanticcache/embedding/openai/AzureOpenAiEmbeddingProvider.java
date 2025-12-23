@@ -25,6 +25,11 @@ public class AzureOpenAiEmbeddingProvider implements EmbeddingProvider {
     private final HttpClient httpClient;
     private final ObjectMapper objectMapper;
 
+    /**
+     * Creates a new AzureOpenAiEmbeddingProvider with the specified configuration.
+     *
+     * @param config The Azure OpenAI configuration
+     */
     public AzureOpenAiEmbeddingProvider(AzureOpenAiConfig config) {
         this.config = config;
         this.httpClient = HttpClient.newBuilder()

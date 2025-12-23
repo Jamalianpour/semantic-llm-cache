@@ -31,6 +31,11 @@ public class RedisVectorStorage implements VectorStorage, AutoCloseable {
     private final RedisCommands<String, String> commands;
     private boolean indexCreated = false;
 
+    /**
+     * Creates a new RedisVectorStorage with the specified configuration.
+     *
+     * @param config The Redis storage configuration
+     */
     public RedisVectorStorage(RedisStorageConfig config) {
         this.config = config;
         this.client = RedisClient.create(RedisURI.create(config.uri()));

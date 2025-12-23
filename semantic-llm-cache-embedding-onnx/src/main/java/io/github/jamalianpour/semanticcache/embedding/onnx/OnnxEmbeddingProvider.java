@@ -26,6 +26,12 @@ public class OnnxEmbeddingProvider implements EmbeddingProvider, AutoCloseable {
     private final HuggingFaceTokenizer tokenizer;
     private final int dimensions;
 
+    /**
+     * Creates a new OnnxEmbeddingProvider with the specified configuration.
+     *
+     * @param config The ONNX embedding configuration
+     * @throws EmbeddingException if the model or tokenizer cannot be loaded
+     */
     public OnnxEmbeddingProvider(OnnxEmbeddingConfig config) {
         this.config = config;
 

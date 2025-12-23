@@ -23,6 +23,9 @@ public class ModelDownloader {
 
     private final HttpClient httpClient;
 
+    /**
+     * Creates a new ModelDownloader with default HTTP client settings.
+     */
     public ModelDownloader() {
         this.httpClient = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(30))
@@ -104,7 +107,13 @@ public class ModelDownloader {
     }
 
     /**
-     * Download a specific file from HuggingFace.
+     * Downloads a specific file from HuggingFace Hub.
+     *
+     * @param repoId HuggingFace repository ID
+     * @param fileName Name of the file to download
+     * @param targetDir Directory to save the file
+     * @throws IOException If download fails
+     * @throws InterruptedException If download is interrupted
      */
     public void downloadFile(String repoId, String fileName, Path targetDir)
             throws IOException, InterruptedException {
@@ -112,7 +121,14 @@ public class ModelDownloader {
     }
 
     /**
-     * Download a specific file from HuggingFace with custom target filename.
+     * Downloads a specific file from HuggingFace Hub with a custom target filename.
+     *
+     * @param repoId HuggingFace repository ID
+     * @param remotePath Path to the file in the repository
+     * @param targetDir Directory to save the file
+     * @param targetFileName Name to save the file as locally
+     * @throws IOException If download fails
+     * @throws InterruptedException If download is interrupted
      */
     public void downloadFile(String repoId, String remotePath, Path targetDir, String targetFileName)
             throws IOException, InterruptedException {
@@ -143,7 +159,10 @@ public class ModelDownloader {
     }
 
     /**
-     * Check if model exists locally.
+     * Checks if the required model files exist locally.
+     *
+     * @param modelDir The directory to check
+     * @return true if model.onnx and tokenizer.json exist
      */
     public boolean modelExists(Path modelDir) {
         return Files.exists(modelDir.resolve("model.onnx")) &&
@@ -151,7 +170,13 @@ public class ModelDownloader {
     }
 
     /**
-     * Download model if not exists.
+     * Downloads the model if it doesn't exist locally.
+     *
+     * @param repoId HuggingFace repository ID
+     * @param targetDir Directory to save model files
+     * @return Path to the model directory
+     * @throws IOException If download fails
+     * @throws InterruptedException If download is interrupted
      */
     public Path ensureModel(String repoId, Path targetDir) throws IOException, InterruptedException {
         if (modelExists(targetDir)) {
@@ -162,7 +187,10 @@ public class ModelDownloader {
     }
 
     /**
-     * Get recommended HuggingFace repo for pretrained model.
+     * Returns the HuggingFace repository ID for a pretrained model.
+     *
+     * @param model The pretrained model enum value
+     * @return The HuggingFace repository ID
      */
     public static String getRepoId(PretrainedModel model) {
         return switch (model) {

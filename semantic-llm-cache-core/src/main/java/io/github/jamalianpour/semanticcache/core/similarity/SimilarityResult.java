@@ -12,6 +12,12 @@ public record SimilarityResult(
         double similarity,
         Map<String, String> metadata
 ) {
+    /**
+     * Checks if this result meets the specified similarity threshold.
+     *
+     * @param threshold The minimum similarity score required
+     * @return true if the similarity score is at or above the threshold
+     */
     public boolean meetsThreshold(double threshold) {
         return similarity >= threshold;
     }

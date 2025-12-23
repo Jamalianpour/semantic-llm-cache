@@ -32,12 +32,21 @@ public class OnnxEmbeddingProviderBuilder {
     private OnnxEmbeddingProviderBuilder() {
     }
 
+    /**
+     * Creates a new builder for constructing ONNX embedding providers.
+     *
+     * @return A new OnnxEmbeddingProviderBuilder instance
+     */
     public static OnnxEmbeddingProviderBuilder builder() {
         return new OnnxEmbeddingProviderBuilder();
     }
 
     /**
-     * Set model and tokenizer paths directly.
+     * Sets the model and tokenizer paths directly.
+     *
+     * @param modelPath Path to the ONNX model file
+     * @param tokenizerPath Path to the tokenizer JSON file
+     * @return This builder instance for method chaining
      */
     public OnnxEmbeddingProviderBuilder modelPath(Path modelPath, Path tokenizerPath) {
         this.modelPath = modelPath;
@@ -46,7 +55,10 @@ public class OnnxEmbeddingProviderBuilder {
     }
 
     /**
-     * Set model directory (expects model.onnx and tokenizer.json).
+     * Sets the model directory containing model.onnx and tokenizer.json.
+     *
+     * @param directory Directory containing the model files
+     * @return This builder instance for method chaining
      */
     public OnnxEmbeddingProviderBuilder modelDirectory(Path directory) {
         this.modelPath = directory.resolve("model.onnx");
@@ -55,7 +67,10 @@ public class OnnxEmbeddingProviderBuilder {
     }
 
     /**
-     * Use a pretrained model with recommended settings.
+     * Configures the builder to use a pretrained model with recommended settings.
+     *
+     * @param model The pretrained model configuration
+     * @return This builder instance for method chaining
      */
     public OnnxEmbeddingProviderBuilder pretrained(PretrainedModel model) {
         this.modelName = model.getModelName();
@@ -66,7 +81,11 @@ public class OnnxEmbeddingProviderBuilder {
     }
 
     /**
-     * Download model from HuggingFace Hub.
+     * Downloads a model from HuggingFace Hub.
+     *
+     * @param repoId HuggingFace repository ID
+     * @param targetDir Directory to download the model to
+     * @return This builder instance for method chaining
      */
     public OnnxEmbeddingProviderBuilder fromHuggingFace(String repoId, Path targetDir) {
         this.huggingFaceRepoId = repoId;
@@ -75,7 +94,11 @@ public class OnnxEmbeddingProviderBuilder {
     }
 
     /**
-     * Download pretrained model from HuggingFace Hub.
+     * Downloads a pretrained model from HuggingFace Hub with recommended settings.
+     *
+     * @param model The pretrained model to download
+     * @param targetDir Directory to download the model to
+     * @return This builder instance for method chaining
      */
     public OnnxEmbeddingProviderBuilder downloadPretrained(PretrainedModel model, Path targetDir) {
         this.huggingFaceRepoId = ModelDownloader.getRepoId(model);
@@ -83,53 +106,64 @@ public class OnnxEmbeddingProviderBuilder {
         return pretrained(model);
     }
 
+    /** Sets the model name. @param name The model name @return This builder */
     public OnnxEmbeddingProviderBuilder modelName(String name) {
         this.modelName = name;
         return this;
     }
 
+    /** Sets the max sequence length. @param maxLength The maximum sequence length @return This builder */
     public OnnxEmbeddingProviderBuilder maxSequenceLength(int maxLength) {
         this.maxSequenceLength = maxLength;
         return this;
     }
 
+    /** Sets the pooling strategy. @param strategy The pooling strategy @return This builder */
     public OnnxEmbeddingProviderBuilder poolingStrategy(OnnxEmbeddingConfig.PoolingStrategy strategy) {
         this.poolingStrategy = strategy;
         return this;
     }
 
+    /** Sets whether to normalize embeddings. @param normalize true to normalize @return This builder */
     public OnnxEmbeddingProviderBuilder normalizeEmbeddings(boolean normalize) {
         this.normalizeEmbeddings = normalize;
         return this;
     }
 
+    /** Sets the number of threads. @param threads The thread count @return This builder */
     public OnnxEmbeddingProviderBuilder numThreads(int threads) {
         this.numThreads = threads;
         return this;
     }
 
+    /** Configures CPU execution provider. @return This builder */
     public OnnxEmbeddingProviderBuilder cpu() {
         this.executionProvider = OnnxEmbeddingConfig.ExecutionProvider.CPU;
         return this;
     }
 
+    /** Configures CUDA GPU execution provider. @return This builder */
     public OnnxEmbeddingProviderBuilder cuda() {
         this.executionProvider = OnnxEmbeddingConfig.ExecutionProvider.CUDA;
         return this;
     }
 
+    /** Configures CoreML execution provider (macOS/iOS). @return This builder */
     public OnnxEmbeddingProviderBuilder coreMl() {
         this.executionProvider = OnnxEmbeddingConfig.ExecutionProvider.CORE_ML;
         return this;
     }
 
+    /** Configures DirectML execution provider (Windows). @return This builder */
     public OnnxEmbeddingProviderBuilder directMl() {
         this.executionProvider = OnnxEmbeddingConfig.ExecutionProvider.DIRECT_ML;
         return this;
     }
 
     /**
-     * Enable embedding cache.
+     * Enables embedding cache with default settings.
+     *
+     * @return This builder instance for method chaining
      */
     public OnnxEmbeddingProviderBuilder withCache() {
         this.enableCache = true;
@@ -137,7 +171,11 @@ public class OnnxEmbeddingProviderBuilder {
     }
 
     /**
-     * Enable embedding cache with custom settings.
+     * Enables embedding cache with custom settings.
+     *
+     * @param maxSize Maximum number of embeddings to cache
+     * @param ttl Time-to-live for cached entries
+     * @return This builder instance for method chaining
      */
     public OnnxEmbeddingProviderBuilder withCache(int maxSize, Duration ttl) {
         this.enableCache = true;
@@ -147,7 +185,11 @@ public class OnnxEmbeddingProviderBuilder {
     }
 
     /**
-     * Build the embedding provider.
+     * Builds the embedding provider with the configured settings.
+     *
+     * @return A new EmbeddingProvider instance
+     * @throws IllegalStateException if model and tokenizer paths are not set
+     * @throws RuntimeException if model download fails
      */
     public EmbeddingProvider build() {
         // Download model if needed

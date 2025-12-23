@@ -25,7 +25,9 @@ public record OpenAiEmbeddingConfig(
     }
 
     /**
-     * Get embedding dimensions based on model.
+     * Returns the embedding dimensions based on the model.
+     *
+     * @return The number of dimensions for the configured model
      */
     public int getDimensions() {
         return switch (model) {
@@ -36,10 +38,19 @@ public record OpenAiEmbeddingConfig(
         };
     }
 
+    /**
+     * Creates a new builder for constructing OpenAiEmbeddingConfig.
+     *
+     * @param apiKey The OpenAI API key
+     * @return A new Builder instance
+     */
     public static Builder builder(String apiKey) {
         return new Builder(apiKey);
     }
 
+    /**
+     * Builder class for constructing OpenAiEmbeddingConfig instances.
+     */
     public static class Builder {
         private final String apiKey;
         private String model = "text-embedding-3-small";
@@ -53,36 +64,47 @@ public record OpenAiEmbeddingConfig(
             this.apiKey = apiKey;
         }
 
+        /** Sets the model name. @param model The model name @return This builder */
         public Builder model(String model) {
             this.model = model;
             return this;
         }
 
+        /** Sets the base URL. @param baseUrl The base URL @return This builder */
         public Builder baseUrl(String baseUrl) {
             this.baseUrl = baseUrl;
             return this;
         }
 
+        /** Sets the batch size. @param batchSize The batch size @return This builder */
         public Builder batchSize(int batchSize) {
             this.batchSize = batchSize;
             return this;
         }
 
+        /** Sets the request timeout. @param timeout The timeout duration @return This builder */
         public Builder timeout(Duration timeout) {
             this.timeout = timeout;
             return this;
         }
 
+        /** Sets the maximum number of retries. @param maxRetries The max retries @return This builder */
         public Builder maxRetries(int maxRetries) {
             this.maxRetries = maxRetries;
             return this;
         }
 
+        /** Sets the delay between retries. @param retryDelay The retry delay @return This builder */
         public Builder retryDelay(Duration retryDelay) {
             this.retryDelay = retryDelay;
             return this;
         }
 
+        /**
+         * Builds a new OpenAiEmbeddingConfig with the configured values.
+         *
+         * @return A new OpenAiEmbeddingConfig instance
+         */
         public OpenAiEmbeddingConfig build() {
             return new OpenAiEmbeddingConfig(
                     apiKey, model, baseUrl, batchSize, timeout, maxRetries, retryDelay

@@ -16,10 +16,20 @@ public enum OpenAiModel {
         this.dimensions = dimensions;
     }
 
+    /**
+     * Returns the model name used in API calls.
+     *
+     * @return The model name
+     */
     public String getModelName() {
         return modelName;
     }
 
+    /**
+     * Returns the embedding dimensions for this model.
+     *
+     * @return The number of dimensions
+     */
     public int getDimensions() {
         return dimensions;
     }

@@ -138,9 +138,14 @@ public enum PretrainedModel {
         this.normalizeEmbeddings = normalizeEmbeddings;
     }
 
+    /** Returns the model name. @return The model name */
     public String getModelName() { return modelName; }
+    /** Returns the embedding dimensions. @return The number of dimensions */
     public int getDimensions() { return dimensions; }
+    /** Returns the maximum sequence length. @return The max sequence length */
     public int getMaxSequenceLength() { return maxSequenceLength; }
+    /** Returns the pooling strategy. @return The pooling strategy */
     public OnnxEmbeddingConfig.PoolingStrategy getPoolingStrategy() { return poolingStrategy; }
+    /** Returns whether embeddings should be normalized. @return true if normalization is enabled */
     public boolean isNormalizeEmbeddings() { return normalizeEmbeddings; }
 }

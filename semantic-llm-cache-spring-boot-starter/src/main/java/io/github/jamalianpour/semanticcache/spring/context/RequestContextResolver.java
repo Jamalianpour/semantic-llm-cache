@@ -16,10 +16,18 @@ public class RequestContextResolver implements CacheContextResolver {
 
     private final List<String> headerNames;
 
+    /**
+     * Creates a RequestContextResolver with default headers (X-Tenant-Id, X-User-Id).
+     */
     public RequestContextResolver() {
         this(List.of("X-Tenant-Id", "X-User-Id"));
     }
 
+    /**
+     * Creates a RequestContextResolver with custom header names.
+     *
+     * @param headerNames The list of HTTP header names to extract
+     */
     public RequestContextResolver(List<String> headerNames) {
         this.headerNames = headerNames;
     }

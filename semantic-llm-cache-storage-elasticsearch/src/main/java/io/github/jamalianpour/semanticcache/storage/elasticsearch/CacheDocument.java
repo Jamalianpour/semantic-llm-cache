@@ -92,10 +92,18 @@ public class CacheDocument {
     public Instant getExpiresAt() { return expiresAt; }
     public void setExpiresAt(Instant expiresAt) { this.expiresAt = expiresAt; }
 
+    /**
+     * Creates a new builder for constructing CacheDocument.
+     *
+     * @return A new Builder instance
+     */
     public static Builder builder() {
         return new Builder();
     }
 
+    /**
+     * Builder class for constructing CacheDocument instances.
+     */
     public static class Builder {
         private String id;
         private String query;
@@ -107,16 +115,30 @@ public class CacheDocument {
         private Instant createdAt;
         private Instant expiresAt;
 
+        /** Sets the document ID. @param id The document ID @return This builder */
         public Builder id(String id) { this.id = id; return this; }
+        /** Sets the query text. @param query The query string @return This builder */
         public Builder query(String query) { this.query = query; return this; }
+        /** Sets the response text. @param response The response string @return This builder */
         public Builder response(String response) { this.response = response; return this; }
+        /** Sets the embedding vector. @param embedding The embedding list @return This builder */
         public Builder embedding(List<Float> embedding) { this.embedding = embedding; return this; }
+        /** Sets the namespace. @param namespace The namespace @return This builder */
         public Builder namespace(String namespace) { this.namespace = namespace; return this; }
+        /** Sets the context hash. @param contextHash The context hash @return This builder */
         public Builder contextHash(String contextHash) { this.contextHash = contextHash; return this; }
+        /** Sets the metadata. @param metadata The metadata map @return This builder */
         public Builder metadata(Map<String, String> metadata) { this.metadata = metadata; return this; }
+        /** Sets the creation timestamp. @param createdAt The creation instant @return This builder */
         public Builder createdAt(Instant createdAt) { this.createdAt = createdAt; return this; }
+        /** Sets the expiration timestamp. @param expiresAt The expiration instant @return This builder */
         public Builder expiresAt(Instant expiresAt) { this.expiresAt = expiresAt; return this; }
 
+        /**
+         * Builds a new CacheDocument with the configured values.
+         *
+         * @return A new CacheDocument instance
+         */
         public CacheDocument build() {
             return new CacheDocument(id, query, response, embedding, namespace,
                     contextHash, metadata, createdAt, expiresAt);

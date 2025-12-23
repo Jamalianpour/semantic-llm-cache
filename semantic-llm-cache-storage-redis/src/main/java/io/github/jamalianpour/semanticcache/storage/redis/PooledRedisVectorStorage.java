@@ -23,6 +23,11 @@ public class PooledRedisVectorStorage implements VectorStorage, AutoCloseable {
     private final RedisVectorStorage delegate;
     private final RedisConnectionPool pool;
 
+    /**
+     * Creates a new PooledRedisVectorStorage with the specified configuration.
+     *
+     * @param config The Redis storage configuration
+     */
     public PooledRedisVectorStorage(RedisStorageConfig config) {
         this.delegate = new RedisVectorStorage(config);
         this.pool = new RedisConnectionPool(config);
@@ -100,7 +105,9 @@ public class PooledRedisVectorStorage implements VectorStorage, AutoCloseable {
     }
 
     /**
-     * Get connection pool statistics.
+     * Returns connection pool statistics.
+     *
+     * @return The current pool statistics
      */
     public RedisConnectionPool.PoolStats getPoolStats() {
         return pool.getStats();

@@ -53,21 +53,29 @@ public enum SimilarityAlgorithm {
     }
 
     /**
-     * Get the similarity engine instance for this algorithm.
+     * Returns the similarity engine instance for this algorithm.
+     *
+     * @return The SimilarityEngine implementation
      */
     public SimilarityEngine getEngine() {
         return engine;
     }
 
     /**
-     * Compute similarity between two vectors using this algorithm.
+     * Computes the similarity between two vectors using this algorithm.
+     *
+     * @param vector1 The first vector
+     * @param vector2 The second vector
+     * @return The similarity score between 0.0 and 1.0
      */
     public double compute(float[] vector1, float[] vector2) {
         return engine.similarity(vector1, vector2);
     }
 
     /**
-     * Get the default similarity algorithm (COSINE).
+     * Returns the default similarity algorithm (COSINE).
+     *
+     * @return The COSINE similarity algorithm
      */
     public static SimilarityAlgorithm getDefault() {
         return COSINE;

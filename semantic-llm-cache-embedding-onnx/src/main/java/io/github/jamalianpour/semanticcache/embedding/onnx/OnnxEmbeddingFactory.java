@@ -13,7 +13,11 @@ public final class OnnxEmbeddingFactory {
     }
 
     /**
-     * Create with model and tokenizer paths.
+     * Creates an ONNX embedding provider with model and tokenizer paths.
+     *
+     * @param modelPath Path to the ONNX model file
+     * @param tokenizerPath Path to the tokenizer JSON file
+     * @return A new EmbeddingProvider instance
      */
     public static EmbeddingProvider create(Path modelPath, Path tokenizerPath) {
         return new OnnxEmbeddingProvider(
@@ -22,7 +26,11 @@ public final class OnnxEmbeddingFactory {
     }
 
     /**
-     * Create with model directory (expects model.onnx and tokenizer.json).
+     * Creates an ONNX embedding provider from a model directory.
+     * Expects model.onnx and tokenizer.json files in the directory.
+     *
+     * @param modelDirectory Directory containing the model files
+     * @return A new EmbeddingProvider instance
      */
     public static EmbeddingProvider create(Path modelDirectory) {
         Path modelPath = modelDirectory.resolve("model.onnx");
@@ -33,7 +41,11 @@ public final class OnnxEmbeddingFactory {
     }
 
     /**
-     * Create with pretrained model configuration.
+     * Creates an ONNX embedding provider with pretrained model configuration.
+     *
+     * @param modelDirectory Directory containing the model files
+     * @param pretrainedModel The pretrained model configuration to use
+     * @return A new EmbeddingProvider instance
      */
     public static EmbeddingProvider create(Path modelDirectory, PretrainedModel pretrainedModel) {
         Path modelPath = modelDirectory.resolve("model.onnx");
@@ -50,14 +62,21 @@ public final class OnnxEmbeddingFactory {
     }
 
     /**
-     * Create with custom configuration.
+     * Creates an ONNX embedding provider with custom configuration.
+     *
+     * @param config The ONNX embedding configuration
+     * @return A new EmbeddingProvider instance
      */
     public static EmbeddingProvider create(OnnxEmbeddingConfig config) {
         return new OnnxEmbeddingProvider(config);
     }
 
     /**
-     * Create optimized for CPU performance.
+     * Creates an ONNX embedding provider optimized for CPU performance.
+     *
+     * @param modelPath Path to the ONNX model file
+     * @param tokenizerPath Path to the tokenizer JSON file
+     * @return A new EmbeddingProvider instance with CPU optimization
      */
     public static EmbeddingProvider createCpuOptimized(Path modelPath, Path tokenizerPath) {
         return new OnnxEmbeddingProvider(
@@ -69,7 +88,11 @@ public final class OnnxEmbeddingFactory {
     }
 
     /**
-     * Create with CUDA GPU acceleration.
+     * Creates an ONNX embedding provider with CUDA GPU acceleration.
+     *
+     * @param modelPath Path to the ONNX model file
+     * @param tokenizerPath Path to the tokenizer JSON file
+     * @return A new EmbeddingProvider instance with CUDA acceleration
      */
     public static EmbeddingProvider createCuda(Path modelPath, Path tokenizerPath) {
         return new OnnxEmbeddingProvider(
@@ -80,7 +103,11 @@ public final class OnnxEmbeddingFactory {
     }
 
     /**
-     * Create with CoreML (macOS/iOS).
+     * Creates an ONNX embedding provider with CoreML acceleration (macOS/iOS).
+     *
+     * @param modelPath Path to the ONNX model file
+     * @param tokenizerPath Path to the tokenizer JSON file
+     * @return A new EmbeddingProvider instance with CoreML acceleration
      */
     public static EmbeddingProvider createCoreMl(Path modelPath, Path tokenizerPath) {
         return new OnnxEmbeddingProvider(

@@ -26,10 +26,18 @@ public class InMemoryVectorStorage implements VectorStorage {
     private final SimilarityEngine similarityEngine;
     private final InMemoryStorageConfig config;
 
+    /**
+     * Creates an InMemoryVectorStorage with default configuration.
+     */
     public InMemoryVectorStorage() {
         this(InMemoryStorageConfig.defaults());
     }
 
+    /**
+     * Creates an InMemoryVectorStorage with the specified configuration.
+     *
+     * @param config The storage configuration
+     */
     public InMemoryVectorStorage(InMemoryStorageConfig config) {
         this.config = config;
         this.similarityEngine = CosineSimilarity.INSTANCE;
@@ -165,7 +173,7 @@ public class InMemoryVectorStorage implements VectorStorage {
     }
 
     /**
-     * Remove expired entries.
+     * Removes all expired entries from storage.
      */
     public void evictExpired() {
         Instant now = Instant.now();
@@ -191,7 +199,9 @@ public class InMemoryVectorStorage implements VectorStorage {
     }
 
     /**
-     * Get all entries (for debugging/testing).
+     * Returns all entries in storage (for debugging/testing).
+     *
+     * @return An unmodifiable collection of all entries
      */
     public Collection<StorageEntry> getAllEntries() {
         return Collections.unmodifiableCollection(storage.values());

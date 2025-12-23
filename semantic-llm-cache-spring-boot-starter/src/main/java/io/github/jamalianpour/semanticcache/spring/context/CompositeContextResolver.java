@@ -11,6 +11,11 @@ public class CompositeContextResolver implements CacheContextResolver {
 
     private final List<CacheContextResolver> resolvers;
 
+    /**
+     * Creates a CompositeContextResolver that combines multiple resolvers.
+     *
+     * @param resolvers The list of context resolvers to combine
+     */
     public CompositeContextResolver(List<CacheContextResolver> resolvers) {
         this.resolvers = resolvers;
     }

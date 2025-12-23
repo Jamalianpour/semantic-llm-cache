@@ -43,6 +43,11 @@ public class ElasticsearchVectorStorage implements VectorStorage, AutoCloseable 
     private final ObjectMapper objectMapper;
     private boolean indexCreated = false;
 
+    /**
+     * Creates a new ElasticsearchVectorStorage with the specified configuration.
+     *
+     * @param config The Elasticsearch storage configuration
+     */
     public ElasticsearchVectorStorage(ElasticsearchStorageConfig config) {
         this.config = config;
         this.objectMapper = new ObjectMapper();
