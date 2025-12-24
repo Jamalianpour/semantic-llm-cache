@@ -32,7 +32,6 @@ import java.util.concurrent.TimeUnit;
  * // Later, when shutting down
  * cleaner.close();
  * }</pre>
- * </p>
  */
 public class ExpiredDocumentsCleaner implements AutoCloseable {
 

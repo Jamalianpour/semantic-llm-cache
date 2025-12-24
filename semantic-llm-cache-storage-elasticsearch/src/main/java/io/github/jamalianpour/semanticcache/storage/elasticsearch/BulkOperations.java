@@ -25,7 +25,6 @@ import java.util.function.Consumer;
  * });
  * bulkOps.importAll(entries);
  * }</pre>
- * </p>
  */
 public class BulkOperations {
 
@@ -192,21 +191,14 @@ public class BulkOperations {
     /**
      * Represents the progress of a bulk operation, including the total number of
      * entries processed so far, the size of the last batch, and any error that occurred.
+     *
+     * @param totalProcessed the total number of entries processed so far
+     * @param batchSize the number of entries in the last processed batch
+     * @param error an error message if the last batch failed, or null if successful
      */
     public record BulkProgress(
-            /**
-             * The total number of entries processed so far.
-             */
             long totalProcessed,
-
-            /**
-             * The number of entries in the last processed batch.
-             */
             int batchSize,
-
-            /**
-             * An error message if the last batch failed, or null if successful.
-             */
             String error
     ) {
         /**
@@ -222,21 +214,14 @@ public class BulkOperations {
     /**
      * Represents the result of a bulk import operation, including success/error counts
      * and performance metrics.
+     *
+     * @param successCount the number of entries successfully processed
+     * @param errorCount the number of entries that failed to process
+     * @param durationMillis the total time taken for the operation in milliseconds
      */
     public record BulkResult(
-            /**
-             * The number of entries successfully processed.
-             */
             long successCount,
-
-            /**
-             * The number of entries that failed to process.
-             */
             long errorCount,
-
-            /**
-             * The total time taken for the operation in milliseconds.
-             */
             long durationMillis
     ) {
         /**

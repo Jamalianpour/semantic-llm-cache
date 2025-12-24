@@ -24,6 +24,7 @@ public class EmbeddingAutoConfiguration {
     @Configuration
     @ConditionalOnProperty(prefix = "semantic-cache.embedding", name = "provider", havingValue = "openai", matchIfMissing = true)
     @ConditionalOnClass(name = "io.github.jamalianpour.semanticcache.embedding.openai.OpenAiEmbeddingProvider")
+    @ConditionalOnMissingBean(EmbeddingProvider.class)
     static class OpenAiEmbeddingAutoConfiguration {
 
         /**

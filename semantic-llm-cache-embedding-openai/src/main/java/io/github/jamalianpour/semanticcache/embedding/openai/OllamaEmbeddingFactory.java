@@ -15,7 +15,6 @@ import io.github.jamalianpour.semanticcache.core.embedding.EmbeddingProvider;
  * // With custom model
  * EmbeddingProvider customModelProvider = OllamaEmbeddingFactory.create("llama2:7b");
  * }</pre>
- * </p>
  */
 public final class OllamaEmbeddingFactory {
 

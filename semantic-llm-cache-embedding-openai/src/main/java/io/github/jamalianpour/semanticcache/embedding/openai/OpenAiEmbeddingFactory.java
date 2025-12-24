@@ -16,7 +16,6 @@ import io.github.jamalianpour.semanticcache.core.embedding.EmbeddingProvider;
  * // With custom model
  * EmbeddingProvider customModelProvider = OpenAiEmbeddingFactory.create("your-api-key", "text-embedding-3-large");
  * }</pre>
- * </p>
  */
 public final class OpenAiEmbeddingFactory {
 

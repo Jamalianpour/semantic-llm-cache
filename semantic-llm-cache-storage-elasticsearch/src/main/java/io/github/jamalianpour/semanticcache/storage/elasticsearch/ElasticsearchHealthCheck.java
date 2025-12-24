@@ -20,7 +20,6 @@ import org.slf4j.LoggerFactory;
  * // Get detailed status
  * HealthStatus status = healthCheck.getStatus();
  * }</pre>
- * </p>
  */
 public class ElasticsearchHealthCheck {
 
