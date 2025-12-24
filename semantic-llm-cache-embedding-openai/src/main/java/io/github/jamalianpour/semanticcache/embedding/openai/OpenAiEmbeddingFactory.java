@@ -9,13 +9,13 @@ import io.github.jamalianpour.semanticcache.core.embedding.EmbeddingProvider;
  * Azure OpenAI, and compatible endpoints.
  *
  * <p>Example usage:
- * <pre>
+ * <pre>{@code
  * // Standard OpenAI API
  * EmbeddingProvider provider = OpenAiEmbeddingFactory.create("your-api-key");
  *
  * // With custom model
  * EmbeddingProvider customModelProvider = OpenAiEmbeddingFactory.create("your-api-key", "text-embedding-3-large");
- * </pre>
+ * }</pre>
  * </p>
  */
 public final class OpenAiEmbeddingFactory {

@@ -10,7 +10,7 @@ import org.slf4j.LoggerFactory;
  * of the underlying Elasticsearch cluster.
  *
  * <p>Example usage:
- * <pre>
+ * <pre>{@code
  * VectorStorage storage = // ... initialize ElasticsearchVectorStorage
  * ElasticsearchHealthCheck healthCheck = new ElasticsearchHealthCheck(storage);
  * 
@@ -19,7 +19,7 @@ import org.slf4j.LoggerFactory;
  * 
  * // Get detailed status
  * HealthStatus status = healthCheck.getStatus();
- * </pre>
+ * }</pre>
  * </p>
  */
 public class ElasticsearchHealthCheck {

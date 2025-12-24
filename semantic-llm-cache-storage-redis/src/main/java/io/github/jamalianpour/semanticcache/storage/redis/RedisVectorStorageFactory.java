@@ -9,7 +9,7 @@ import io.github.jamalianpour.semanticcache.core.storage.VectorStorage;
  * performance-optimized presets.
  *
  * <p>Example usage:
- * <pre>
+ * <pre>{@code
  * // Basic usage with default settings
  * VectorStorage storage1 = RedisVectorStorageFactory.create();
  *
@@ -18,7 +18,7 @@ import io.github.jamalianpour.semanticcache.core.storage.VectorStorage;
  *
  * // With custom dimensions
  * VectorStorage storage3 = RedisVectorStorageFactory.create("redis://localhost:6379", 768);
- * </pre>
+ * }</pre>
  *
  * @see RedisVectorStorage
  * @see RedisStorageConfig

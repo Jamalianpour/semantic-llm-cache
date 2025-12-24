@@ -21,7 +21,7 @@ import java.util.concurrent.TimeUnit;
  * removing documents that have exceeded their expiration time.
  *
  * <p>Example usage:
- * <pre>
+ * <pre>{@code
  * // Create and start the cleaner
  * ExpiredDocumentsCleaner cleaner = new ExpiredDocumentsCleaner(
  *     "http://localhost:9200",  // Elasticsearch URI
@@ -31,7 +31,7 @@ import java.util.concurrent.TimeUnit;
  *
  * // Later, when shutting down
  * cleaner.close();
- * </pre>
+ * }</pre>
  * </p>
  */
 public class ExpiredDocumentsCleaner implements AutoCloseable {

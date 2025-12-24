@@ -8,13 +8,13 @@ import io.github.jamalianpour.semanticcache.core.embedding.EmbeddingProvider;
  * to create providers with different configurations for local Ollama instances.
  *
  * <p>Example usage:
- * <pre>
+ * <pre>{@code
  * // Default configuration (localhost:11434, nomic-embed-text)
  * EmbeddingProvider provider = OllamaEmbeddingFactory.create();
  *
  * // With custom model
  * EmbeddingProvider customModelProvider = OllamaEmbeddingFactory.create("llama2:7b");
- * </pre>
+ * }</pre>
  * </p>
  */
 public final class OllamaEmbeddingFactory {

@@ -18,13 +18,13 @@ import java.util.function.Consumer;
  * progress reporting.
  *
  * <p>Example usage:
- * <pre>
+ * <pre>{@code
  * BulkOperations bulkOps = new BulkOperations(storage, 100);
  * bulkOps.onProgress(progress -> {
  *     System.out.printf("Processed: %d%n", progress.totalProcessed());
  * });
  * bulkOps.importAll(entries);
- * </pre>
+ * }</pre>
  * </p>
  */
 public class BulkOperations {
