@@ -1,2 +1,3 @@
 org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
-  io.github.jamalianpour.semanticcache.spring.config.SemanticCacheAutoConfiguration
+  io.github.jamalianpour.semanticcache.spring.config.SemanticCacheAutoConfiguration,\
+  io.github.jamalianpour.semanticcache.spring.actuator.SemanticCacheEndpointAutoConfiguration

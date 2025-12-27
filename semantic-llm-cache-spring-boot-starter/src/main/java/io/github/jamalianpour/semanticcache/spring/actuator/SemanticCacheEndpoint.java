@@ -4,7 +4,6 @@ import io.github.jamalianpour.semanticcache.core.CacheStats;
 import io.github.jamalianpour.semanticcache.core.SemanticCacheManager;
 import org.springframework.boot.actuate.endpoint.annotation.Endpoint;
 import org.springframework.boot.actuate.endpoint.annotation.ReadOperation;
-import org.springframework.boot.actuate.endpoint.annotation.Selector;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -29,7 +28,7 @@ public class SemanticCacheEndpoint {
 
     /**
      * Retrieves aggregated cache statistics across all namespaces.
-     * 
+     *
      * @return A map containing aggregated statistics and per-namespace statistics.
      *         The map includes:
      *         - aggregated: Map of aggregated cache statistics
@@ -50,19 +49,6 @@ public class SemanticCacheEndpoint {
         result.put("namespaces", namespaces);
 
         return result;
-    }
-
-    /**
-     * Retrieves cache statistics for a specific namespace.
-     *
-     * @param namespace The name of the namespace to get statistics for
-     * @return A map containing the cache statistics for the specified namespace
-     * @throws IllegalArgumentException if the specified namespace does not exist
-     */
-    @ReadOperation
-    public Map<String, Object> namespace(@Selector String namespace) {
-        CacheStats stats = cacheManager.getCache(namespace).getStats();
-        return statsToMap(stats);
     }
 
     private Map<String, Object> statsToMap(CacheStats stats) {

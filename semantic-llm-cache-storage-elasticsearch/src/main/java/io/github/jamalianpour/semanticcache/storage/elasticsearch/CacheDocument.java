@@ -1,5 +1,6 @@
 package io.github.jamalianpour.semanticcache.storage.elasticsearch;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
@@ -35,9 +36,11 @@ public class CacheDocument {
     private Map<String, String> metadata;
 
     @JsonProperty("created_at")
+    @JsonFormat(shape = JsonFormat.Shape.NUMBER, without = JsonFormat.Feature.WRITE_DATE_TIMESTAMPS_AS_NANOSECONDS)
     private Instant createdAt;
 
     @JsonProperty("expires_at")
+    @JsonFormat(shape = JsonFormat.Shape.NUMBER, without = JsonFormat.Feature.WRITE_DATE_TIMESTAMPS_AS_NANOSECONDS)
     private Instant expiresAt;
 
     /** Default constructor for Jackson deserialization. */

@@ -1,5 +1,6 @@
 package io.github.jamalianpour.semanticcache.spring.config;
 
+import io.github.jamalianpour.semanticcache.core.embedding.EmbeddingProvider;
 import io.github.jamalianpour.semanticcache.core.storage.VectorStorage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -74,15 +75,23 @@ public class StorageAutoConfiguration {
 
         /**
          * Creates and configures a Redis vector storage bean.
+         * Uses the embedding provider to auto-detect vector dimensions if not explicitly configured.
          *
          * @param properties The semantic cache properties containing Redis configuration
+         * @param embeddingProvider The embedding provider to get actual vector dimensions from
          * @return A configured VectorStorage instance using Redis
          * @throws IllegalStateException if the Redis storage cannot be created
          */
         @Bean
         @ConditionalOnMissingBean
-        public VectorStorage redisVectorStorage(SemanticCacheProperties properties) {
-            log.info("Configuring Redis vector storage");
+        public VectorStorage redisVectorStorage(
+                SemanticCacheProperties properties,
+                EmbeddingProvider embeddingProvider) {
+
+            // Auto-detect dimensions from embedding provider
+            int dimensions = embeddingProvider.getDimensions();
+            log.info("Configuring Redis vector storage with {} dimensions (from {})",
+                    dimensions, embeddingProvider.getModelName());
 
             SemanticCacheProperties.StorageProperties storageProps = properties.getStorage();
 
@@ -100,8 +109,9 @@ public class StorageAutoConfiguration {
                 builder = builder.getClass().getMethod("indexName", String.class)
                         .invoke(builder, storageProps.getRedisIndexName());
 
+                // Use auto-detected dimensions from embedding provider
                 builder = builder.getClass().getMethod("dimensions", int.class)
-                        .invoke(builder, properties.getEmbedding().getDimensions());
+                        .invoke(builder, dimensions);
 
                 Object config = builder.getClass().getMethod("build").invoke(builder);
 
@@ -126,15 +136,23 @@ public class StorageAutoConfiguration {
 
         /**
          * Creates and configures an Elasticsearch vector storage bean.
+         * Uses the embedding provider to auto-detect vector dimensions if not explicitly configured.
          *
          * @param properties The semantic cache properties containing Elasticsearch configuration
+         * @param embeddingProvider The embedding provider to get actual vector dimensions from
          * @return A configured VectorStorage instance using Elasticsearch
          * @throws IllegalStateException if the Elasticsearch storage cannot be created
          */
         @Bean
         @ConditionalOnMissingBean
-        public VectorStorage elasticsearchVectorStorage(SemanticCacheProperties properties) {
-            log.info("Configuring Elasticsearch vector storage");
+        public VectorStorage elasticsearchVectorStorage(
+                SemanticCacheProperties properties,
+                EmbeddingProvider embeddingProvider) {
+
+            // Auto-detect dimensions from embedding provider
+            int dimensions = embeddingProvider.getDimensions();
+            log.info("Configuring Elasticsearch vector storage with {} dimensions (from {})",
+                    dimensions, embeddingProvider.getModelName());
 
             SemanticCacheProperties.StorageProperties storageProps = properties.getStorage();
 
@@ -162,8 +180,9 @@ public class StorageAutoConfiguration {
                             .invoke(builder, storageProps.getElasticsearchPassword());
                 }
 
+                // Use auto-detected dimensions from embedding provider
                 builder = builder.getClass().getMethod("dimensions", int.class)
-                        .invoke(builder, properties.getEmbedding().getDimensions());
+                        .invoke(builder, dimensions);
 
                 Object config = builder.getClass().getMethod("build").invoke(builder);
 
