@@ -12,8 +12,9 @@ semantic-cache:
   # Use ONNX for local embeddings (no API key needed for demo)
   embedding:
     provider: onnx
+    # Dimensions are auto-detected from the embedding provider
     onnx:
-      # Available models: ALL_MINILM_L6_V2, ALL_MPNET_BASE_V2, BGE_SMALL_EN, E5_SMALL_V2, etc.
+      # Available models: ALL_MINILM_L6_V2 (384d), ALL_MPNET_BASE_V2 (768d), BGE_SMALL_EN (384d)
       pretrained-model: ALL_MINILM_L6_V2
       # Models will be auto-downloaded to this directory
       model-directory: ${user.home}/.cache/semantic-cache/models
@@ -24,8 +25,11 @@ semantic-cache:
 
   # In-memory storage for demo (no external dependencies)
   storage:
-    type: memory
-    max-entries: 10000
+#    type: memory
+#    max-entries: 10000
+    type: elasticsearch
+    elasticsearch-uri: http://localhost:9200
+    elasticsearch-index-name: semantic-cache
 
   # Default cache settings
   defaults:
@@ -35,7 +39,7 @@ semantic-cache:
   # Cost tracking (useful for monitoring API savings)
   cost-tracking:
     enabled: true
-    cost-per-api-call: 0.02
+    cost-per-api-call: 0.002
 
 # Actuator endpoints for monitoring
 management:
@@ -46,6 +50,8 @@ management:
   endpoint:
     health:
       show-details: always
+    semanticcache:
+      enabled: true
 
 logging:
   level:

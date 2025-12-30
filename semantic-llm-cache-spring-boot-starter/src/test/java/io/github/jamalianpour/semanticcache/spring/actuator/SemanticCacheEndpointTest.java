@@ -136,7 +136,7 @@ class SemanticCacheEndpointTest {
 
         Object uptime = result.get("uptime");
         assertNotNull(uptime);
-        assertTrue(uptime instanceof String);
+        assertInstanceOf(String.class, uptime);
     }
 
     @Test

@@ -1,9 +1,12 @@
 package io.github.jamalianpour.semanticcache.demo.service;
 
 import io.github.jamalianpour.semanticcache.spring.annotation.SemanticCacheable;
+import io.github.jamalianpour.semanticcache.spring.annotation.SemanticCacheEvict;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+
+import java.util.Map;
 
 /**
  * Demo service that simulates LLM API calls with semantic caching.
@@ -56,6 +59,54 @@ public class QAService {
                "(This is a simulated explanation)";
     }
 
+    /**
+     * Translation service with semantic caching.
+     * Similar translation requests (e.g., "translate hello to Spanish" and
+     * "how do you say hello in Spanish") will return cached results.
+     */
+    @SemanticCacheable(namespace = "translation", similarity = 0.88, ttl = "P7D")
+    public String translate(String text, String targetLanguage) {
+        log.info("Cache MISS - Translating '{}' to {}", text, targetLanguage);
+
+        simulateApiLatency();
+
+        return generateMockTranslation(text, targetLanguage);
+    }
+
+    /**
+     * Text summarization with semantic caching.
+     * Similar texts will return cached summaries.
+     */
+    @SemanticCacheable(namespace = "summarization", similarity = 0.92, ttl = "PT12H")
+    public String summarize(String text) {
+        log.info("Cache MISS - Summarizing text of length: {}", text.length());
+
+        simulateApiLatency();
+
+        int wordCount = text.split("\\s+").length;
+        return String.format("Summary: This text contains approximately %d words. " +
+                "Key points extracted from the content include the main topic " +
+                "and supporting details. (Simulated summary)", wordCount);
+    }
+
+    /**
+     * Demonstrates cache eviction for a specific namespace.
+     * When called, this clears all entries in the 'qa' namespace.
+     */
+    @SemanticCacheEvict(namespace = "qa", allEntries = true)
+    public void clearQACache() {
+        log.info("Evicting all entries from 'qa' namespace");
+    }
+
+    /**
+     * Demonstrates selective cache eviction based on similarity.
+     * Evicts entries similar to the provided query.
+     */
+    @SemanticCacheEvict(namespace = "qa", key = "#query", similarity = 0.85)
+    public void evictSimilar(String query) {
+        log.info("Evicting entries similar to: {}", query);
+    }
+
     private void simulateApiLatency() {
         try {
             Thread.sleep(1000); // Simulate 1 second API latency
@@ -84,5 +135,37 @@ public class QAService {
         return "Thank you for your question: '" + question + "'. " +
                "This is a simulated response from the demo service. " +
                "In a real application, this would be powered by an LLM API.";
+    }
+
+    private String generateMockTranslation(String text, String targetLanguage) {
+        Map<String, Map<String, String>> translations = Map.of(
+                "hello", Map.of(
+                        "spanish", "hola",
+                        "french", "bonjour",
+                        "german", "hallo",
+                        "italian", "ciao"
+                ),
+                "goodbye", Map.of(
+                        "spanish", "adiós",
+                        "french", "au revoir",
+                        "german", "auf wiedersehen",
+                        "italian", "arrivederci"
+                ),
+                "thank you", Map.of(
+                        "spanish", "gracias",
+                        "french", "merci",
+                        "german", "danke",
+                        "italian", "grazie"
+                )
+        );
+
+        String lowerText = text.toLowerCase().trim();
+        String lowerLang = targetLanguage.toLowerCase().trim();
+
+        if (translations.containsKey(lowerText) && translations.get(lowerText).containsKey(lowerLang)) {
+            return translations.get(lowerText).get(lowerLang);
+        }
+
+        return String.format("[%s translated to %s] (simulated)", text, targetLanguage);
     }
 }

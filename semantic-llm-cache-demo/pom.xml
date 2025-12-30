@@ -34,6 +34,12 @@
             <artifactId>semantic-llm-cache-storage-memory</artifactId>
         </dependency>
 
+        <!-- Elasticsearch storage (optional - for production use) -->
+        <dependency>
+            <groupId>io.github.jamalianpour</groupId>
+            <artifactId>semantic-llm-cache-storage-elasticsearch</artifactId>
+        </dependency>
+
         <!-- ONNX embedding for local demo (no API key needed) -->
         <dependency>
             <groupId>io.github.jamalianpour</groupId>
