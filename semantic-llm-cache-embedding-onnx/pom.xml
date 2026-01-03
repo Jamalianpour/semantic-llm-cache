@@ -15,6 +15,28 @@
     <name>Semantic LLM Cache - ONNX Embedding</name>
     <description>Local ONNX-based embedding provider for semantic LLM caching</description>
 
+    <licenses>
+        <license>
+            <name>The Apache Software License, Version 2.0</name>
+            <url>https://github.com/Jamalianpour/semantic-llm-cache/blob/master/LICENSE</url>
+        </license>
+    </licenses>
+
+    <developers>
+        <developer>
+            <name>Mohammad Jamalianpour</name>
+            <email>jamalianmjp@gmail.com</email>
+            <url>https://github.com/Jamalianpour</url>
+        </developer>
+    </developers>
+
+    <scm>
+        <connection>scm:git:git://github.com/Jamalianpour/semantic-llm-cache.git</connection>
+        <developerConnection>scm:git:ssh://github.com:Jamalianpour/semantic-llm-cache.git</developerConnection>
+        <url>https://github.com/Jamalianpour/semantic-llm-cache/tree/master/semantic-llm-cache-embedding-onnx</url>
+    </scm>
+
+
     <properties>
         <jackson.version>3.0.3</jackson.version>
     </properties>

@@ -24,17 +24,26 @@
 	</modules>
 
 	<licenses>
-		<license/>
+		<license>
+			<name>The Apache Software License, Version 2.0</name>
+			<url>https://github.com/Jamalianpour/semantic-llm-cache/blob/master/LICENSE</url>
+		</license>
 	</licenses>
+
 	<developers>
-		<developer/>
+		<developer>
+			<name>Mohammad Jamalianpour</name>
+			<email>jamalianmjp@gmail.com</email>
+			<url>https://github.com/Jamalianpour</url>
+		</developer>
 	</developers>
+
 	<scm>
-		<connection/>
-		<developerConnection/>
-		<tag/>
-		<url/>
+		<connection>scm:git:git://github.com/Jamalianpour/semantic-llm-cache.git</connection>
+		<developerConnection>scm:git:ssh://github.com:Jamalianpour/semantic-llm-cache.git</developerConnection>
+		<url>https://github.com/Jamalianpour/semantic-llm-cache/tree/master</url>
 	</scm>
+
 	<properties>
 		<java.version>17</java.version>
 		<maven.compiler.source>${java.version}</maven.compiler.source>

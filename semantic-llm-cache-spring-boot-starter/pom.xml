@@ -15,13 +15,34 @@
     <name>Semantic LLM Cache - Spring Boot Starter</name>
     <description>Spring Boot auto-configuration for semantic LLM caching</description>
 
+    <licenses>
+        <license>
+            <name>The Apache Software License, Version 2.0</name>
+            <url>https://github.com/Jamalianpour/semantic-llm-cache/blob/master/LICENSE</url>
+        </license>
+    </licenses>
+
+    <developers>
+        <developer>
+            <name>Mohammad Jamalianpour</name>
+            <email>jamalianmjp@gmail.com</email>
+            <url>https://github.com/Jamalianpour</url>
+        </developer>
+    </developers>
+
+    <scm>
+        <connection>scm:git:git://github.com/Jamalianpour/semantic-llm-cache.git</connection>
+        <developerConnection>scm:git:ssh://github.com:Jamalianpour/semantic-llm-cache.git</developerConnection>
+        <url>https://github.com/Jamalianpour/semantic-llm-cache/tree/master/semantic-llm-cache-spring-boot-starter</url>
+    </scm>
+
+
     <dependencies>
         <dependency>
             <groupId>io.github.jamalianpour</groupId>
             <artifactId>semantic-llm-cache-core</artifactId>
         </dependency>
 
-        <!-- Spring Boot -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-autoconfigure</artifactId>

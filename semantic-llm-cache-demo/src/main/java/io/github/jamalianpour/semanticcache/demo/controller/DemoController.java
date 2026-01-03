@@ -6,24 +6,28 @@ import io.github.jamalianpour.semanticcache.demo.service.QAService;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 /**
  * REST controller to demonstrate semantic caching in action.
+ * <p>
+ * This controller provides endpoints for various AI-powered operations with built-in semantic caching.
+ * The caching mechanism intelligently identifies and retrieves semantically similar queries,
+ * improving response times for repeated or similar requests.
  *
- * Try these example requests:
+ * <p>Example requests:
+ * <ol>
+ *   <li>First call (cache miss - slow):
+ *       GET /api/ask?q=What is the capital of France?</li>
+ *   <li>Same question (exact cache hit - fast):
+ *       GET /api/ask?q=What is the capital of France?</li>
+ *   <li>Similar question (semantic cache hit - fast):
+ *       GET /api/ask?q=What's France's capital city?</li>
+ *   <li>Different question (cache miss - slow):
+ *       GET /api/ask?q=Tell me about Java programming</li>
+ * </ol>
  *
- * 1. First call (cache miss - slow):
- *    GET /api/ask?q=What is the capital of France?
- *
- * 2. Same question (exact cache hit - fast):
- *    GET /api/ask?q=What is the capital of France?
- *
- * 3. Similar question (semantic cache hit - fast):
- *    GET /api/ask?q=What's France's capital city?
- *
- * 4. Different question (cache miss - slow):
- *    GET /api/ask?q=Tell me about Java programming
+ * @see QAService
+ * @see SemanticCacheManager
  */
 @RestController
 @RequestMapping("/api")
@@ -32,11 +36,26 @@ public class DemoController {
     private final QAService qaService;
     private final SemanticCacheManager cacheManager;
 
+    /**
+     * Constructs a new DemoController with the specified dependencies.
+     *
+     * @param qaService the QAService for handling question-answering operations
+     * @param cacheManager the SemanticCacheManager for managing cache operations
+     */
     public DemoController(QAService qaService, SemanticCacheManager cacheManager) {
         this.qaService = qaService;
         this.cacheManager = cacheManager;
     }
 
+    /**
+     * Handles a question-answering request with semantic caching.
+     * <p>
+     * This endpoint processes natural language questions and returns answers. Subsequent similar questions
+     * will be served from cache if they are semantically equivalent based on the configured similarity threshold.
+     *
+     * @param question the question to be answered
+     * @return a map containing the question, answer, response time, and cache hit/miss status
+     */
     @GetMapping("/ask")
     public Map<String, Object> ask(@RequestParam("q") String question) {
         long startTime = System.currentTimeMillis();
@@ -51,6 +70,15 @@ public class DemoController {
         );
     }
 
+    /**
+     * Provides explanations for code snippets with semantic caching.
+     * <p>
+     * This endpoint takes a code snippet and returns a natural language explanation.
+     * Similar code snippets will be served from cache based on semantic similarity.
+     *
+     * @param code the source code to be explained
+     * @return a map containing the explanation, original code length, response time, and cache status
+     */
     @PostMapping("/explain-code")
     public Map<String, Object> explainCode(@RequestBody String code) {
         long startTime = System.currentTimeMillis();
@@ -66,9 +94,15 @@ public class DemoController {
     }
 
     /**
-     * Translation endpoint with semantic caching.
-     * Try: /api/translate?text=hello&to=spanish
-     * Then: /api/translate?text=hello&to=Spanish (same result, cache hit)
+     * Translates text to a target language with semantic caching.
+     * <p>
+     * This endpoint translates the provided text to the specified target language.
+     * The translation is cached based on both the source text and target language.
+     *
+     * @param text the text to be translated
+     * @param targetLanguage the target language code (e.g., 'Spanish', 'French')
+     * @return a map containing the original text, translation, target language, response time, and cache status
+     *
      */
     @GetMapping("/translate")
     public Map<String, Object> translate(
@@ -88,7 +122,13 @@ public class DemoController {
     }
 
     /**
-     * Text summarization endpoint with semantic caching.
+     * Generates a summary of the provided text with semantic caching.
+     * <p>
+     * This endpoint creates a concise summary of the input text. The summarization
+     * is cached based on the semantic content of the input text.
+     *
+     * @param text the text to be summarized
+     * @return a map containing the summary, original text length, response time, and cache status
      */
     @PostMapping("/summarize")
     public Map<String, Object> summarize(@RequestBody String text) {
@@ -105,8 +145,20 @@ public class DemoController {
     }
 
     /**
-     * Batch query endpoint for testing multiple questions at once.
-     * Useful for demonstrating cache efficiency across multiple similar questions.
+     * Processes multiple questions in a single batch request with caching.
+     * <p>
+     * This endpoint accepts a list of questions and returns their answers in a single response.
+     * Each question is processed with the same semantic caching as the individual /ask endpoint.
+     * The response includes detailed cache statistics for the entire batch.
+     *
+     * @param questions list of questions to be answered
+     * @return a map containing:
+     *         - totalQuestions: total number of questions processed
+     *         - cacheHits: number of questions served from cache
+     *         - cacheMisses: number of questions that required new processing
+     *         - hitRate: cache hit rate as a percentage
+     *         - totalTimeMs: total processing time in milliseconds
+     *         - results: list of individual question results with answers and timing
      */
     @PostMapping("/batch-ask")
     public Map<String, Object> batchAsk(@RequestBody List<String> questions) {
@@ -145,7 +197,15 @@ public class DemoController {
     }
 
     /**
-     * Cache statistics endpoint with detailed metrics per namespace.
+     * Retrieves detailed cache statistics for all namespaces.
+     * <p>
+     * This endpoint provides comprehensive cache metrics including hit rates, eviction counts,
+     * and performance statistics. The response includes both aggregated statistics across all
+     * namespaces and detailed statistics for each individual namespace.
+     *
+     * @return a map containing:
+     *         - aggregated: combined statistics across all namespaces
+     *         - namespaces: per-namespace statistics including hits, misses, hit rate, and more
      */
     @GetMapping("/stats")
     public Map<String, Object> stats() {
@@ -167,7 +227,12 @@ public class DemoController {
     }
 
     /**
-     * Clear all entries in the QA cache namespace.
+     * Clears all entries in the QA cache namespace.
+     * <p>
+     * This endpoint removes all cached question-answer pairs from the QA namespace.
+     * Subsequent requests will be processed as cache misses until new entries are added.
+     *
+     * @return a map containing the operation status and details
      */
     @DeleteMapping("/cache/qa")
     public Map<String, Object> clearQACache() {
@@ -180,7 +245,13 @@ public class DemoController {
     }
 
     /**
-     * Evict cache entries similar to the provided query.
+     * Evicts cache entries that are semantically similar to the provided query.
+     * <p>
+     * This endpoint removes all cached entries that are considered semantically
+     * similar to the provided query based on the configured similarity threshold.
+     *
+     * @param query the reference query for finding similar cache entries to evict
+     * @return a map containing the operation status and details about the eviction
      */
     @DeleteMapping("/cache/evict-similar")
     public Map<String, Object> evictSimilar(@RequestParam("q") String query) {
@@ -193,6 +264,12 @@ public class DemoController {
         );
     }
 
+    /**
+     * Formats cache statistics into a more readable map structure.
+     *
+     * @param stats the cache statistics to format
+     * @return a map containing formatted statistics including hits, misses, hit rate, and more
+     */
     private Map<String, Object> formatStats(CacheStats stats) {
         Map<String, Object> map = new LinkedHashMap<>();
         map.put("hits", stats.hits());
@@ -208,6 +285,14 @@ public class DemoController {
         return map;
     }
 
+    /**
+     * Provides a welcome endpoint with API documentation and examples.
+     * <p>
+     * This endpoint serves as the root of the API and provides a comprehensive
+     * list of available endpoints, their descriptions, and usage examples.
+     *
+     * @return a map containing API documentation, available endpoints, and examples
+     */
     @GetMapping("/")
     public Map<String, Object> home() {
         Map<String, Object> result = new LinkedHashMap<>();

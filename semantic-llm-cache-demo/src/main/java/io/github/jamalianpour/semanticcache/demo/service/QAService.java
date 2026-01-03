@@ -9,11 +9,22 @@ import org.springframework.stereotype.Service;
 import java.util.Map;
 
 /**
- * Demo service that simulates LLM API calls with semantic caching.
+ * Service class that demonstrates semantic caching for LLM API calls.
+ * <p>
+ * This service simulates interactions with an LLM API while leveraging semantic caching
+ * to improve performance and reduce costs. The caching mechanism uses semantic similarity
+ * to identify and reuse responses for similar queries.
  *
- * The @SemanticCacheable annotation enables semantic caching, which means
- * semantically similar questions will return cached responses instead of
- * making expensive API calls.
+ * <p>Key features:
+ * <ul>
+ *   <li>Semantic caching of question-answering</li>
+ *   <li>Code explanation with caching</li>
+ *   <li>Translation service with language-specific caching</li>
+ *   <li>Text summarization with semantic similarity</li>
+ * </ul>
+ *
+ * @see SemanticCacheable
+ * @see SemanticCacheEvict
  */
 @Service
 public class QAService {
@@ -21,15 +32,27 @@ public class QAService {
     private static final Logger log = LoggerFactory.getLogger(QAService.class);
 
     /**
-     * Simulates an LLM API call to answer a question.
+     * Answers a question using a simulated LLM API call with semantic caching.
+     * <p>
+     * This method demonstrates semantic caching where semantically similar questions
+     * will return the same cached response after the first call, significantly
+     * reducing API costs and improving response times for similar queries.
+     * <p><b>Example usage:</b>
+     * <pre>
+     * {@code
+     * // First call (cache miss)
+     * answerQuestion("What is the capital of France?");
      *
-     * With semantic caching:
-     * - "What is the capital of France?"
-     * - "What's France's capital city?"
-     * - "Tell me the capital of France"
+     * // Subsequent similar calls (cache hits)
+     * answerQuestion("What's France's capital city?");
+     * answerQuestion("Tell me the capital of France");
+     * }
+     * </pre>
      *
-     * These semantically similar questions will return the same cached response
-     * after the first call, saving API costs and reducing latency.
+     * @param question The question to be answered
+     * @return A detailed response to the question
+     * @throws RuntimeException if there's an error during processing
+     *
      */
     @SemanticCacheable(namespace = "qa", similarity = 0.85)
     public String answerQuestion(String question) {
@@ -43,7 +66,15 @@ public class QAService {
     }
 
     /**
-     * Another example with different namespace and higher similarity threshold.
+     * Provides explanations for code snippets with semantic caching.
+     * <p>
+     * This method analyzes and explains code snippets with a higher similarity threshold (90%)
+     * and a time-to-live of 1 hour. It's designed for code explanation scenarios where
+     * precision is important but the content might be updated occasionally.
+     *
+     * @param codeSnippet The source code to be explained
+     * @return A structured explanation of the code's functionality
+     * @throws IllegalArgumentException if the codeSnippet is null or empty
      */
     @SemanticCacheable(namespace = "code-help", similarity = 0.90, ttl = "PT1H")
     public String getCodeExplanation(String codeSnippet) {
@@ -60,9 +91,28 @@ public class QAService {
     }
 
     /**
-     * Translation service with semantic caching.
-     * Similar translation requests (e.g., "translate hello to Spanish" and
-     * "how do you say hello in Spanish") will return cached results.
+     * Translates text to a target language with semantic caching.
+     * <p>
+     * This method provides translation services with a 7-day cache duration.
+     * It caches translations based on both the source text and target language,
+     * and can handle semantically similar translation requests efficiently.
+     *
+     * <p><b>Example usage:</b>
+     * <pre>
+     * {@code
+     * // First call (cache miss)
+     * translate("hello", "spanish"); // Returns "hola"
+     *
+     * // Similar request (cache hit)
+     * translate("Hello there!", "Spanish"); // Returns "hola"
+     * }
+     * </pre>
+     *
+     * @param text The text to be translated
+     * @param targetLanguage The target language for translation (e.g., "spanish", "french")
+     * @return The translated text
+     * @throws IllegalArgumentException if either text or targetLanguage is null or empty
+     *
      */
     @SemanticCacheable(namespace = "translation", similarity = 0.88, ttl = "P7D")
     public String translate(String text, String targetLanguage) {
@@ -74,8 +124,15 @@ public class QAService {
     }
 
     /**
-     * Text summarization with semantic caching.
-     * Similar texts will return cached summaries.
+     * Generates a summary of the provided text with semantic caching.
+     * <p>
+     * This method creates concise summaries of input text with a high similarity
+     * threshold (92%) and a 12-hour cache duration. It's optimized for content
+     * that might have minor variations but conveys similar meaning.
+     *
+     * @param text The text to be summarized
+     * @return A summary of the input text
+     * @throws IllegalArgumentException if the input text is null or empty
      */
     @SemanticCacheable(namespace = "summarization", similarity = 0.92, ttl = "PT12H")
     public String summarize(String text) {
@@ -90,8 +147,12 @@ public class QAService {
     }
 
     /**
-     * Demonstrates cache eviction for a specific namespace.
-     * When called, this clears all entries in the 'qa' namespace.
+     * Clears all entries in the QA cache namespace.
+     * <p>
+     * This method evicts all cached question-answer pairs from the 'qa' namespace.
+     * Subsequent requests will be processed as cache misses until new entries are added.
+     *
+     * @see #answerQuestion(String)
      */
     @SemanticCacheEvict(namespace = "qa", allEntries = true)
     public void clearQACache() {
@@ -99,14 +160,27 @@ public class QAService {
     }
 
     /**
-     * Demonstrates selective cache eviction based on similarity.
-     * Evicts entries similar to the provided query.
+     * Evicts cache entries that are semantically similar to the provided query.
+     * <p>
+     * This method removes cached entries that are considered semantically similar
+     * to the provided query based on the configured similarity threshold (85%).
+     *
+     * @param query The reference query for finding similar cache entries to evict
+     * @see #answerQuestion(String)
      */
     @SemanticCacheEvict(namespace = "qa", key = "#query", similarity = 0.85)
     public void evictSimilar(String query) {
         log.info("Evicting entries similar to: {}", query);
     }
 
+    /**
+     * Simulates API call latency.
+     * <p>
+     * This method introduces an artificial delay to simulate network or processing latency
+     * typically experienced when making external API calls.
+     *
+     * @throws RuntimeException if the current thread is interrupted
+     */
     private void simulateApiLatency() {
         try {
             Thread.sleep(1000); // Simulate 1 second API latency
@@ -115,6 +189,16 @@ public class QAService {
         }
     }
 
+    /**
+     * Generates a mock response for a given question.
+     * <p>
+     * This is a simulation method that returns predefined responses for specific
+     * question patterns. In a real application, this would call an actual LLM API.
+     *
+     * @param question The question to generate a response for
+     * @return A simulated response to the question
+     * @throws IllegalArgumentException if the question is null or empty
+     */
     private String generateMockResponse(String question) {
         String lowerQuestion = question.toLowerCase();
 
@@ -137,6 +221,17 @@ public class QAService {
                "In a real application, this would be powered by an LLM API.";
     }
 
+    /**
+     * Generates a mock translation for demonstration purposes.
+     * <p>
+     * This method simulates a translation service with a limited vocabulary.
+     * It supports a small set of common phrases in a few languages.
+     *
+     * @param text The text to translate
+     * @param targetLanguage The target language for translation
+     * @return The translated text, or a placeholder if translation not available
+     * @throws IllegalArgumentException if either parameter is null or empty
+     */
     private String generateMockTranslation(String text, String targetLanguage) {
         Map<String, Map<String, String>> translations = Map.of(
                 "hello", Map.of(

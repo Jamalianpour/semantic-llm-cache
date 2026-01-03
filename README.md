@@ -3,12 +3,15 @@
 [![Java](https://img.shields.io/badge/Java-17+-orange.svg)](https://openjdk.java.net/)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.x-green.svg)](https://spring.io/projects/spring-boot)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
+[![codecov](https://codecov.io/gh/jamalianpour/persian-utils/branch/main/graph/badge.svg)](https://codecov.io/gh/jamalianpour/persian-utils)
 
-**Semantic caching library for Java and Spring Boot** — Cache LLM responses using vector similarity search. Reduce OpenAI, Azure, and other LLM API costs by up to 80% by returning cached responses for semantically similar queries.
+**Semantic caching library for Java and Spring Boot** that reduces LLM API costs and latency by reusing semantically similar responses.
+
+Modern AI apps often make repeated calls to LLM services like OpenAI or Azure. Even when different users ask essentially the same thing in different words, each call can cost time and money. Semantic LLM Cache transforms queries into vector embeddings and uses similarity search to serve cached responses based on meaning, **not just exact text matches**.
 
 > **Use Cases**: ChatGPT integrations, AI chatbots, FAQ systems, customer support automation, RAG applications, AI-powered search
 
-## Why Semantic Caching?
+## 🚀 Why Semantic Caching?
 
 Traditional caching uses exact string matching — it only works when queries are identical. But users ask the same question in different ways:
 
@@ -20,14 +23,16 @@ Traditional caching uses exact string matching — it only works when queries ar
 
 **Semantic LLM Cache** converts queries to vector embeddings and uses cosine similarity to find matches — returning cached responses for queries with the same *meaning*, not just the same text.
 
-### Benefits
+### 🌟 Benefits
 
 - **Reduce LLM API costs** — Cache hits avoid expensive API calls ($0.01-0.10 per call)
 - **Lower latency** — Cached responses return in ~5ms vs 1-5 seconds for API calls
 - **Scale AI applications** — Handle more traffic without increasing API spend
 - **Simple integration** — One annotation for Spring Boot, or use programmatically
+- **Multiple storage backends** — In-Memory, Redis (RediSearch), Elasticsearch (vector search)
+- **Multi-tenant isolation** — Context-aware caching with user/tenant isolation
 
-## Quick Start
+## 📦 Quick Start
 
 ### 1. Add Dependencies
 
@@ -53,8 +58,8 @@ Traditional caching uses exact string matching — it only works when queries ar
 </dependency>
 ```
 
-### 2. Configure
-
+### ⚙️ 2. Configure
+Set your preferred embedding provider, storage, and defaults:
 ```yaml
 semantic-cache:
   embedding:
@@ -68,7 +73,7 @@ semantic-cache:
 ```
 
 ### 3. Add the Annotation
-
+Use a single annotation to enable semantic caching:
 ```java
 @Service
 public class ChatService {
@@ -234,7 +239,7 @@ Optional<CacheHit> hit = cache.get("What's the password reset process?");
 // hit.get().similarity() = 0.94, hit.get().response() = "Go to Settings > Security..."
 ```
 
-## Monitoring
+## 📊 Monitoring
 
 Spring Boot Actuator endpoint for cache statistics:
 
@@ -253,7 +258,7 @@ curl http://localhost:8080/actuator/semanticcache
 }
 ```
 
-## Docker Setup
+## 🐳 Optional: Docker Setup
 
 ```bash
 # Redis Stack (includes RediSearch)
@@ -270,14 +275,7 @@ docker run -d --name ollama -p 11434:11434 ollama/ollama
 docker exec ollama ollama pull nomic-embed-text
 ```
 
-## Requirements
-
-- Java 17+
-- Spring Boot 3.x (for starter module)
-- Redis 7.0+ with RediSearch (for Redis storage)
-- Elasticsearch 8.0+ (for Elasticsearch storage)
-
-## Documentation
+## 📖 Documentation
 
 - [Getting Started](docs/0.getting-started.md) — Installation and first steps
 - [Configuration Guide](docs/1.configuration.md) — All configuration options
@@ -286,11 +284,11 @@ docker exec ollama ollama pull nomic-embed-text
 - [Spring Boot Integration](docs/4.spring-boot-integration.md) — Annotations and AOP
 - [Programmatic Usage](docs/5.programmatic-usage.md) — Non-Spring usage
 
-## Contributing
+## 🤝 Contributing
 
-Contributions are welcome! Please open an issue or submit a pull request.
+Contributions welcome! Open issues or submit PRs. Let’s make semantic caching for LLMs in Java even better.
 
-## License
+## 📜 License
 
 Apache License 2.0 — see [LICENSE](LICENSE) for details.
 
